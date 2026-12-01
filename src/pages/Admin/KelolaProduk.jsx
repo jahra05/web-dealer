@@ -13,6 +13,7 @@ import { RxHamburgerMenu } from "react-icons/rx"
 import { data, useNavigate } from "react-router-dom"
 import CustomAlert from "../../components/CustomAlert"
 import ConfirmAlert from "../../components/ConfirmAlert"
+import ConfirmProductRelatedAlert from "../../components/ConfirmProductRelatedAlert"
 import Notifikasi from "../../components/Notifikasi"
 import { CgClose } from "react-icons/cg"
 import { motion } from 'framer-motion'
@@ -20,6 +21,7 @@ import Table from "../../components/Table"
 import Modal from "../../components/Modal"
 import FormField from "../../components/FormField"
 import { getFunctionUrl, getSupabaseHeaders, SUPABASE_PUBLISHABLE_KEY, } from "../../config/supabase";
+import { title } from "framer-motion/client"
 
 
 const KelolaProduk = () => {
@@ -29,24 +31,14 @@ const KelolaProduk = () => {
     console.log('semuda data produk motor terpanggil', products)
     const token = localStorage.getItem("token")
     const [isModalOpen, setIsModalOpen] = useState(false)
-    // const [isModalColor, setIsModalColor] = useState(false)
     const [kategori, setKategori] = useState([])
     const [tipe, setTipe] = useState([])
     const [openDrapMenu, setOpenDrapMenu] = useState(false)
     const [warna, setWarna] = useState([])
-    // const [editWarna, setEditWarna] = useState({
-    //     id_warna: "",
-    //     id_motor: "",
-    //     nama_warna: "",
-    //     kode_warna: ""
-    // })
+
 
     const [selectKategori, setSelectKategori] = useState("")
-    // const [isEdit, setIsEdit] = useState(false)
-    // const [editId, setEditId] = useState(null)
     const [search, setSearch] = useState("")
-    // const [selectWarna, setSelectWarna] = useState("")
-    const [isNotificationOpen, setIsNotificationOpen] = useState(false)
     const [isSidebarOpen, setIsSidebarOpen] = useState(null)
     const dropdownContainerRef = useRef(null);
     const [alert, setAlert] = useState(null)
@@ -63,43 +55,167 @@ const KelolaProduk = () => {
         { key: 'harga', label: "Harga", render: (item) => `Rp ${Number(item.harga).toLocaleString('id-ID')}` },
         { key: 'stok', label: 'Stok' },
 
-    ]
+        '']
 
 
-    // const handleEditWarna = (item) => {
-    //     setEditWarna({
-    //         id_warna: item.id_warna,
-    //         id_motor: item.id_motor,
-    //         nama_warna: item.nama_warna,
-    //         kode_warna: item.kode_warna
-    //     })
-    // }
+    const handleDelete = async (item) => {
+        try {
+            const response = await fetch(
+                `${getFunctionUrl("motor")}/${item.id_motor}/delete-info`,
+                {
+                    method: "GET",
+                    headers: {
+                        ...getSupabaseHeaders(),
+                        Authorization: `Bearer ${token}`,
+                    },
+                }
+            );
 
-    // const handleOpenColor = (idMotor) => {
-    //     setEditWarna({
-    //         id_warna: "",
-    //         id_motor: idMotor,
-    //         nama_warna: "",
-    //         kode_warna: "#000000"
-    //     })
-    // }
+            const result = await response.json();
 
-    // const saveColor = () => {
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || "Gagal memeriksa data produk");
+            }
 
-    //     if (editWarna.id_warna) {
-    //         updateWarna();
-    //     } else {
-    //         createWarna();
-    //     }
+            const related = result.data;
+            const jumlahPengajuan = Number(related.pengajuan || 0);
 
-    // }
+            // Fungsi untuk menghapus produk
+            const hapusProduk = async () => {
+                setConfirm(null);
+
+                try {
+                    const deleteResponse = await fetch(
+                        `${getFunctionUrl("motor")}/${item.id_motor}`,
+                        {
+                            method: "DELETE",
+                            headers: {
+                                ...getSupabaseHeaders(),
+                                Authorization: `Bearer ${token}`,
+                                "Content-Type": "application/json",
+                            },
+                            body: JSON.stringify({
+                                confirm_pengajuan: jumlahPengajuan > 0,
+                            }),
+                        }
+                    );
+
+                    const deleteResult = await deleteResponse.json();
+
+                    if (!deleteResponse.ok || !deleteResult.success) {
+                        setAlert({
+                            type: "warning",
+                            message: deleteResult.message || "Produk gagal dihapus",
+                        });
+                        return;
+                    }
+
+                    setOpenDrapMenu(null);
+                    await getMotor();
+
+                    setAlert({
+                        type: "success",
+                        message: deleteResult.message || "Produk berhasil dihapus",
+                    });
+
+                } catch (error) {
+                    console.error("ERROR HAPUS PRODUK", error);
+
+                    setAlert({
+                        type: "error",
+                        message: error.message || "Terjadi kesalahan saat menghapus produk",
+                    });
+                }
+            };
+
+            // KONDISI 1: Produk tidak memiliki pengajuan kredit
+            if (jumlahPengajuan === 0) {
+                setConfirm({
+                    title: "Konfirmasi Hapus Produk",
+                    message: `Apakah kamu yakin ingin menghapus produk "${item.nama_motor}" secara permanen? Seluruh data tersebut akan dihapus secara permanen dan tidak dapat dikembalikan.`,
+                    onConfirm: hapusProduk,
+                    onCancel: () => setConfirm(null),
+                });
+
+                return;
+            }
+
+            // KONDISI 2: Produk memiliki pengajuan kredit
+            setConfirm({
+                type: "product-related",
+                productName: item.nama_motor,
+                jumlahPengajuan,
+
+                // Pilihan untuk menonaktifkan produk
+                onDeactivate: async () => {
+                    setConfirm(null);
+
+                    try {
+                        const statusResponse = await fetch(
+                            `${getFunctionUrl("motor")}/${item.id_motor}/status`,
+                            {
+                                method: "PUT",
+                                headers: {
+                                    ...getSupabaseHeaders(),
+                                    Authorization: `Bearer ${token}`,
+                                    "Content-Type": "application/json",
+                                },
+                                body: JSON.stringify({
+                                    status: "Nonaktif",
+                                }),
+                            }
+                        );
+
+                        const statusResult = await statusResponse.json();
+
+                        if (!statusResponse.ok || !statusResult.success) {
+                            setAlert({
+                                type: "warning",
+                                message: statusResult.message || "Produk gagal dinonaktifkan",
+                            });
+                            return;
+                        }
+
+                        setOpenDrapMenu(null);
+                        await getMotor();
+
+                        setAlert({
+                            type: "success",
+                            message: "Produk berhasil dinonaktifkan. Riwayat pengajuan tetap tersimpan.",
+                        });
+
+                    } catch (error) {
+                        console.error("ERROR NONAKTIFKAN PRODUK", error);
+
+                        setAlert({
+                            type: "error",
+                            message: error.message || "Terjadi kesalahan saat menonaktifkan produk",
+                        });
+                    }
+                },
+
+                // Pilihan untuk menghapus produk secara permanen
+                onDelete: hapusProduk,
+
+                onCancel: () => setConfirm(null),
+            });
+
+        } catch (error) {
+            console.error("ERROR CEK DATA PRODUK", error);
+
+            setAlert({
+                type: "error",
+                message: error.message || "Gagal memeriksa data produk",
+            });
+        }
+    };
+
+
 
     const openModal = () => setIsModalOpen(true)
 
     const closeModal = () => {
         setIsModalOpen(false);
-        // setIsEdit(false)
-        // setEditId(null)
         resetForm();
     }
 
@@ -126,123 +242,6 @@ const KelolaProduk = () => {
             gambar: null
         })
     }
-
-
-    // const deleteWarna = async (id) => {
-
-    //     try {
-    //         const response = await fetch(`${import.meta.env.VITE_API_URL}/api/warna/${id}`, {
-    //             method: 'DELETE'
-    //         })
-    //         const data = await response.json()
-
-    //         if (data.success) {
-    //             setAlert({
-    //                 type: "success",
-    //                 message: data.message || "Warna Berhasil di hapus"
-    //             })
-    //             getWarna()
-
-    //         } else {
-    //             setAlert({
-    //                 type: 'error',
-    //                 message: data.message
-    //             })
-    //         }
-    //     } catch (error) {
-    //         setAlert({
-    //             type: 'error',
-    //             message: data.message || 'Terjadi Kesalahan'
-    //         })
-    //     }
-
-    // }
-
-    // const handleDeleteWarna = (id) => {
-    //     setConfirm({
-    //         title: "Hapus Warna",
-    //         message: "Yakin ingin menghapus warna ini ? ",
-    //         onConfirm: async () => {
-    //             setConfirm(null)
-    //             await deleteWarna(id)
-    //         },
-    //         onCancel: () => setConfirm(null)
-    //     })
-    // }
-
-    // const createWarna = async () => {
-    //     try {
-    //         const response = await fetch(`${import.meta.env.VITE_API_URL}/api/warna`, {
-    //             method: "POST",
-    //             headers: {
-    //                 "Content-Type": "application/json",
-    //             },
-    //             body: JSON.stringify({
-    //                 id_motor: editWarna.id_motor,
-    //                 nama_warna: editWarna.nama_warna,
-    //                 kode_warna: editWarna.kode_warna,
-    //             }),
-    //         });
-
-    //         const data = await response.json();
-
-    //         if (data.success) {
-    //             setAlert({
-    //                 type: 'success',
-    //                 message: data.message
-    //             })
-    //             getWarna();
-
-    //             setEditWarna({
-    //                 ...editWarna,
-    //                 id_warna: "",
-    //                 nama_warna: "",
-    //                 kode_warna: "#000000",
-    //             });
-    //         }
-    //     } catch (error) {
-    //         console.log(error);
-    //         setAlert({
-    //             type: 'error',
-    //             message: "Gagal Create warna"
-    //         })
-    //     }
-    // };
-
-    // const updateWarna = async () => {
-    //     try {
-    //         const response = await fetch(
-    //             `${import.meta.env.VITE_API_URL}/api/warna/${editWarna.id_warna}`,
-    //             {
-    //                 method: "PUT",
-    //                 headers: {
-    //                     "Content-Type": "application/json",
-    //                 },
-    //                 body: JSON.stringify({
-    //                     id_motor: editWarna.id_motor,
-    //                     nama_warna: editWarna.nama_warna,
-    //                     kode_warna: editWarna.kode_warna,
-    //                 }),
-    //             }
-    //         );
-
-    //         const data = await response.json();
-
-    //         if (data.success) {
-    //             setAlert({ type: 'success', message: data.message })
-    //             getWarna();
-
-    //             setEditWarna({
-    //                 id_warna: "",
-    //                 id_motor: editWarna.id_motor,
-    //                 nama_warna: "",
-    //                 kode_warna: "#000000",
-    //             });
-    //         }
-    //     } catch (error) {
-    //         console.log(error);
-    //     }
-    // };
 
     const getWarna = async () => {
         try {
@@ -302,15 +301,6 @@ const KelolaProduk = () => {
         }
     }
 
-    // const handleChangeData = (e) => {
-    //     const { name, value } = e.target;
-
-    //     setFormData((prev) => ({
-    //         ...prev, [name]: name === 'harga' ? value.replace(/\D/g, "") : value
-    //     }))
-    // }
-
-
     const getMotor = async () => {
         try {
             const response = await fetch(getFunctionUrl('motor'), {
@@ -339,35 +329,6 @@ const KelolaProduk = () => {
         getTipe()
         getWarna()
     }, [])
-
-    // const handleExport = () => {
-    //     exportExcel({
-    //         data: products,
-    //         fileName: "Data motor Honda",
-    //         columns: [
-    //             {
-    //                 label: 'ID',
-    //                 key: "id_motor"
-    //             },
-    //             {
-    //                 label: "Nama Motor",
-    //                 key: "nama_motor"
-    //             },
-    //             {
-    //                 label: "Harga",
-    //                 key: "harga"
-    //             },
-    //             {
-    //                 label: "Stok",
-    //                 key: "stok"
-    //             },
-    //             {
-    //                 label: "Kategori",
-    //                 key: "nama_kategori"
-    //             }
-    //         ]
-    //     })
-    // };
 
     const filteredProducts = products.filter((item) => {
         console.log('isi produl', products);
@@ -446,7 +407,6 @@ const KelolaProduk = () => {
 
             if (data.success) {
                 const idMotor = data.id;
-                // console.log("id motor baru", idMotor);
                 setAlert({
                     type: "success",
                     message: "Produk berhasil ditambahkan"
@@ -462,129 +422,14 @@ const KelolaProduk = () => {
                 })
             }
         } catch (error) {
-            console.log(error);
+            console.error("ERROR TAMBAH PRODUK:", error)
+
             setAlert({
                 type: 'error',
-                message: data.message
+                message: error.message || "Terjadi kesalahan pada server"
             })
         }
     };
-
-    // const updateMotor = async () => {
-    //     const dataForm = new FormData();
-
-    //     dataForm.append("nama_motor", formData.nama_motor);
-    //     dataForm.append("id_kategori", formData.id_kategori);
-    //     dataForm.append("id_tipe", formData.id_tipe);
-    //     dataForm.append("harga", formData.harga);
-    //     dataForm.append("stok", formData.stok);
-    //     dataForm.append("tahun", formData.tahun);
-    //     dataForm.append("deskripsi", formData.deskripsi);
-    //     if (formData.gambar) {
-    //         dataForm.append("gambar", formData.gambar)
-    //     }
-    //     try {
-    //         const response = await fetch(
-    //             `${import.meta.env.VITE_API_URL}/api/motor/${editId}`,
-    //             {
-    //                 method: "PUT",
-    //                 headers: {
-    //                     Authorization: `Bearer ${token}`
-    //                 },
-    //                 body: dataForm
-    //             }
-    //         );
-    //         const data = await response.json();
-
-    //         if (data.success) {
-    //             setAlert({ type: 'success', message: 'Produk berhasil di update' })
-
-    //             getMotor()
-    //             closeModal()
-    //             resetForm()
-
-    //             setIsEdit(false)
-    //             setEditId(null)
-    //         } else {
-    //             setAlert({ type: 'error', message: data.message })
-    //         }
-    //     } catch (error) {
-    //         console.log(error)
-    //     }
-    // }
-
-    // const handleDelet = async (id) => {
-
-    //     setConfirm({
-    //         title: 'Hapus Produk',
-    //         message: "Yakin ingin menghapus produk ini ? ",
-    //         onConfirm: async () => {
-    //             try {
-    //                 const response = await fetch(`${import.meta.env.VITE_API_URL}/api/motor/${id}`,
-    //                     {
-    //                         method: "DELETE",
-    //                         headers: {
-    //                             Authorization: `Bearer ${token}`
-    //                         }
-    //                     }
-    //                 )
-    //                 const data = await response.json();
-
-    //                 console.log("STATUS", response.status)
-    //                 console.log("RESPONE", data)
-
-    //                 if (!response.ok) {
-    //                     setAlert({
-    //                         type: 'warning',
-    //                         message: "Gagal Mengapus Motor"
-    //                     })
-    //                 }
-
-    //                 if (data.success) {
-    //                     setAlert({
-    //                         type: data.message.includes('dinonaktifkan') ? 'warning' : "success",
-    //                         message: data.message
-    //                     })
-    //                     await getMotor()
-    //                     return
-
-    //                 } else {
-    //                     setAlert({
-    //                         type: 'error',
-    //                         message: data.message
-    //                     })
-    //                 }
-    //             } catch (error) {
-    //                 console.log(error)
-    //             } finally {
-    //                 setConfirm(null)
-    //             }
-    //         },
-    //         onCancel: () => setConfirm(null)
-    //     })
-    // }
-
-    // const handleEdit = (item) => {
-    //     setIsEdit(true);
-    //     setEditId(item.id_motor)
-    //     setFormData({
-    //         nama_motor: item.nama_motor,
-    //         id_kategori: item.id_kategori,
-    //         id_tipe: item.id_tipe,
-    //         harga: item.harga,
-    //         stok: item.stok,
-    //         tahun: item.tahun,
-    //         deskripsi: item.deskripsi,
-    //         gambar: item.gambar
-    //     })
-    //     setEditWarna({
-    //         id_motor: item.id_motor,
-    //         id_warna: "",
-    //         nama_warna: "",
-    //         kode_warna: "#000000",
-    //     });
-    //     openModal()
-    // }
 
     return (
         <div className="min-h-screen w-full flex bg-gray-50 overflow-x-hidden" >
@@ -619,10 +464,7 @@ const KelolaProduk = () => {
                             </div>
 
                             <div className='flex gap-2'>
-                                {/* <button onClick={handleExport} className='inline-flex items-center gap-2 h-10 px-3 rounded-full bg-white border border-blue-100 text-slate-700 transition hover:border-blue-300  hover:shadow-md focus:ring-2 focus:ring-indigo-200'>
-                                    <CiFileOn size={18} />
-                                    <span className="text-xs">Export</span>
-                                </button> */}
+
                                 <button
                                     type="button"
                                     onClick={openModal}
@@ -647,25 +489,17 @@ const KelolaProduk = () => {
                             <Table onRowClick={(item) => navigate(`/admin/detailProduk/${item.id_motor}`)} columns={columns} data={pageItems} rowKey="id_motor"
                                 renderActions={(item) => (
                                     <div className="p-2 text-sm flex gap-2">
-
-                                        {/* <button
-                                        type="button"
-                                        onClick={() => {
-                                            handleEdit(item);
-                                        }}
-                                        className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition hover:border-slate-300 hover:bg-slate-50"
-                                    >
-                                        <FaEdit />
-                                    </button> */}
-                                        {/* <button
-                                        type="button"
-                                        onClick={() => {
-                                            handleDelet(item.id_motor);
-                                        }}
-                                        className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition hover:border-slate-300 hover:bg-slate-50"
-                                    >
-                                        <MdDelete />
-                                    </button> */}
+                                        <button
+                                            type="button"
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                handleDelete(item);
+                                            }}
+                                            title="Hapus produk"
+                                            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition hover:border-slate-300 hover:bg-slate-50"
+                                        >
+                                            <MdDelete />
+                                        </button>
                                     </div>
                                 )} />
                         </div>
@@ -701,7 +535,7 @@ const KelolaProduk = () => {
                             }} >
 
 
-                            <div className="space-y-4">
+                            <div className="space-y-4" onClick={(item) => navigate(`/admin/detailProduk/${item.id_motor}`)}>
                                 {products.map((item, index) => (
                                     <motion.div
                                         initial={{ opacity: 0, y: 20 }}
@@ -744,8 +578,6 @@ const KelolaProduk = () => {
                                                                 ease: [0.16, 1, 0.3, 1]
                                                             }}
                                                             className="absolute right-0 top-10 z-20 w-44 overflow-hidden rounded-xl bg-white shadow-lg border border-gray-100">
-                                                            {/* < div className="flex"> */}
-                                                            {/* <div className="flex"> */}
                                                             <button
                                                                 type="button"
                                                                 onClick={() => {
@@ -784,7 +616,7 @@ const KelolaProduk = () => {
                                                             <button
                                                                 type="button"
                                                                 onClick={() => {
-                                                                    handleDelet(item.id_motor);
+                                                                    handleDelete(item);
                                                                     setOpenDrapMenu(null);
                                                                 }}
                                                                 className="flex w-full items-center gap-3 px-4 py-3 text-sm text-red-600 hover:bg-red-50"
@@ -796,7 +628,6 @@ const KelolaProduk = () => {
                                                     )}
                                                 </AnimatePresence>
                                             </div>
-                                            {/* </div> */}
                                         </div>
                                         <div className="mt-3 flex flex-wrap gap-2">
                                             <span className="rounded-md bg-blue-50 px-2.5 py-1 text-xs font-medium text-gray-700">
@@ -928,56 +759,29 @@ const KelolaProduk = () => {
                             onChange={(val) => setFormData((prev) => ({ ...prev, deskripsi: val }))} />
 
                     </Modal>
-                    {/* 
-                    <Modal isOpen={isModalColor} onClose={() => setIsModalColor(false)} title={isEdit ? 'Edit Produk' : 'Tambah Produk'}
-                        footer={
-                            <div className="px-6 py-4 border-t border-gray-100 bg-gray-50/50 flex justify-end gap-3 rounded-b-3xl">
-                                <button type="button" onClick={() => setIsModalColor(false)} className="rounded-full border border-gray-200 bg-white px-5 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50">Batal</button>
-                                <button type="button" onClick={() => editWarna.id_warna ? updateWarna() : createWarna()} className="rounded-full bg-[#002446]  hover:bg-[#00182F] px-5 py-2.5 text-sm font-medium text-white transition ">
-                                    {editWarna.id_warna ? "Update" : "Tambah"}
-                                </button>
-                            </div>
-                        }
-                    >
-                        <FormField label="Nama Color" name='nama_warna' value={editWarna.nama_warna} onChange={(e) => setEditWarna({ ...editWarna, nama_warna: e.target.value })} placeholder='Masukan nama motor' required />
-                        <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">Color</label>
-                            <input
-                                type="color"
-                                value={editWarna.kode_warna}
-                                onChange={(e) =>
-                                    setEditWarna({
-                                        ...editWarna,
-                                        kode_warna: e.target.value
-                                    })
-                                }
+
+
+
+                    {confrim && (
+                        confrim.type === "product-related" ? (
+                            <ConfirmProductRelatedAlert
+                                productName={confrim.productName}
+                                jumlahPengajuan={confrim.jumlahPengajuan}
+                                onDeactivate={confrim.onDeactivate}
+                                onDelete={confrim.onDelete}
+                                onCancel={confrim.onCancel}
                             />
-                        </div>
-
-                        <div className="px-6 py-5 grid gap-1 md:grid-cols-1">
-                            <label className="block text-sm font-medium text-gray-700">List Color</label>
-                            <div className="md:col-span-1 ">
-                                {warna.filter((item) => item.id_motor === editWarna.id_motor).map((item) => (
-                                    <div key={item.id_warna} className="flex  justify-between items-center">
-                                        <div className="flex gap-3">
-                                            <div className="w-6 h-6 rounded-full" style={{ backgroundColor: item.kode_warna }} />
-                                            <span>{item.nama_warna}</span>
-                                        </div>
-                                        <div>
-                                            <button onClick={() => handleEditWarna(item)} className="bg-slate-100 px-2 py-2 rounded-full text-center mb-2 mr-2"><FaEdit size={14} className="text-black/30 hover:text-red-700" /></button>
-                                            <button onClick={() => handleDeleteWarna(item.id_warna)} className="bg-slate-100 px-2 py-2 rounded-full text-center mb-2 "><MdDelete size={14} className="text-black/30 hover:text-red-700" /></button>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                    </Modal> */}
-
-                    {
-                        confrim && (
-                            <ConfirmAlert title={confrim.title} message={confrim.message} onConfirm={confrim.onConfirm} onCancel={confrim.onCancel} />
+                        ) : (
+                            <ConfirmAlert
+                                title={confrim.title}
+                                message={confrim.message}
+                                onConfirm={confrim.onConfirm}
+                                onCancel={confrim.onCancel}
+                            />
                         )
-                    }
+                    )}
+
+
                     {
                         alert && (
                             <CustomAlert type={alert.type} message={alert.message} onClose={() => setAlert(null)} />

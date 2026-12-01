@@ -52,7 +52,11 @@ export default function PageForgatPassword() {
         try {
             setLoading(true);
 
-            const response = await fetch(getFunctionUrl('auth/sendOtp'), {
+            const url = getFunctionUrl("auth/sendOtp");
+
+            console.log("URL OTP:", url);
+
+            const response = await fetch(url, {
                 method: "POST",
                 headers: {
                     ...getSupabaseHeaders()
@@ -60,29 +64,36 @@ export default function PageForgatPassword() {
                 body: JSON.stringify({
                     email: email.trim()
                 })
-            })
+            });
+
+            console.log("STATUS OTP:", response.status);
+
             const data = await response.json();
+
+            console.log("RESPONSE OTP:", data);
+
             if (data.success) {
                 setAlert({
-                    type: 'success',
+                    type: "success",
                     message: data.message
-                })
-                setStep(2)
+                });
+                setStep(2);
             } else {
                 setAlert({
-                    type: 'error',
+                    type: "error",
                     message: data.message
-                })
+                });
             }
 
         } catch (error) {
             console.error(error);
+
             setAlert({
                 type: "error",
                 message: "Tidak dapat terhubung ke server"
-            })
+            });
         } finally {
-            setLoading(false)
+            setLoading(false);
         }
     }
 

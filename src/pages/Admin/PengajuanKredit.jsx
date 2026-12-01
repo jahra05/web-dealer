@@ -25,7 +25,6 @@ const PengajuanKredit = () => {
     const [page, setPage] = useState(1)
     const [pengajuan, setPengajuan] = useState([])
     const [selectStatus, setSelectStatus] = useState("")
-    console.log("isi dari set status".selectStatus)
     const [isSidebarOpen, setIsSidebarOpen] = useState(false)
     const rowsPerPage = 5
     const [alert, setAlert] = useState(null)
@@ -64,7 +63,6 @@ const PengajuanKredit = () => {
                         setAlert({ type: 'error', message: data.message })
                     }
                 } catch (error) {
-                    console.log(error)
                     setAlert({ type: 'error', message: 'Terjadi kesalahan saat menghapus' })
                 } finally {
                     setConfirm(null)
@@ -106,7 +104,6 @@ const PengajuanKredit = () => {
             
             const data = await response.json();
 
-            console.log(data);
 
             if (data.success) {
                 setPengajuan(data.data);
@@ -185,13 +182,6 @@ const PengajuanKredit = () => {
                                     ))}
                                 </select>
                             </div>
-
-                            {/* <div className='flex gap-2 mt-2 sm:mt-0'>
-                                <button onClick={handleExportPengajuan} className='inline-flex items-center gap-2 h-10 px-4 rounded-full bg-white border border-blue-100 text-slate-700 shadow-sm transition hover:shadow-md hover:border-blue-300  text-sm'>
-                                    <CiFileOn size={18} />
-                                    <span className="text-xs">Export</span>
-                                </button>
-                            </div> */}
                         </div>
                     </div>
 
@@ -208,23 +198,6 @@ const PengajuanKredit = () => {
                             <Table columns={columns} data={pageItems} rowKey="id_pengajuanKredit"
                                 renderActions={(item) => (
                                     <div className="flex  items-center gap-4">
-                                        {/* <select value={item.status}
-                                            onChange={(e) => updateStatus(
-                                                item.id_pengajuan,
-                                                e.target.value
-                                            )}
-                                            className="border border-[#002446] rounded-lg px-2 py-1"
-                                        >
-                                            <option value="Menunggu">Menunggu</option>
-                                            <option value="Disetujui">Disetujui</option>
-                                            <option value="Ditolak">Ditolak</option>
-                                        </select> */}
-                                        {/* <span>{item.status}</span> */}
-
-                                        {/* <button onClick={() => handleDelete(item.id_pengajuan)} className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition hover:border-slate-300 hover:bg-slate-50">
-                                            <MdDelete />
-                                        </button> */}
-
                                         <button className="border border-gray-50" onClick={() => navigate(`/admin/detailPengajuan/${item.id_pengajuan}`)}><BsEye size={20} /></button>
                                     </div>
                                 )} />

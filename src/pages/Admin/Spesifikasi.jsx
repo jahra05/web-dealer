@@ -63,7 +63,6 @@ const Spesifikasi = () => {
     };
 
     const handleEdit = (item) => {
-        console.log(item, "berhsil di update");
         setIsEdit(true)
         setSelectedSpecId(item.id_spesifikasi)
         setFormData({
@@ -212,7 +211,6 @@ const Spesifikasi = () => {
 
 
             const data = await response.json();
-            console.log(data);
 
             if (data.success) {
                 setMotor(data.data);
@@ -232,7 +230,6 @@ const Spesifikasi = () => {
             });
             const data = await response.json();
 
-            console.log(data)
             if (data.success) {
                 setSpesifikasi(data.data);
             }
@@ -335,16 +332,6 @@ const Spesifikasi = () => {
                                                         >kelola Spec</button>
                                                     </div>
                                                 </td>
-                                                {/* <td className="px-4 py-4 text-sm">
-                                                    <div className="flex items-center gap-2">
-                                                        <button onClick={() => handleDelete(item.id_spesifikasi)} className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition hover:border-slate-300 hover:bg-slate-50">
-                                                            <MdDelete />
-                                                        </button>
-                                                        <button onClick={() => handleEdit(item)} className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition hover:border-slate-300 hover:bg-slate-50">
-                                                            <FaEdit />
-                                                        </button>
-                                                    </div>
-                                                </td> */}
                                             </tr>
                                         ))}
                                     </tbody>

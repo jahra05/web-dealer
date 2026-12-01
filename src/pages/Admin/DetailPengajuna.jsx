@@ -40,10 +40,8 @@ export default function DetailPengajuan() {
             const response = await fetch(getFunctionUrl(`pengajuan/${id}`), {
                 headers: getSupabaseHeaders()
             })
-            console.log('ini respon', response)
 
             const data = await response.json()
-            console.log("get penajuan detail berhasil", data)
 
             if (data.success) {
                 setDetailData(data.data)

@@ -131,7 +131,6 @@ const Exam = () => {
 
     const handleExportSAllProduk = async () => {
         const dataLaporan = await getLaporan("produk");
-        console.log("isi dari data laporan", dataLaporan)
         exportExcel({
             data: dataLaporan,
             fileName: "semua Data produk",
@@ -218,31 +217,35 @@ const Exam = () => {
                 <option value="tahunan">Tahunan</option>
             </select>
 
-            {/* Bulan select — muncul hanya jika Bulanan */}
-            {periode === "bulanan" && (
-                <select
-                    value={bulan}
-                    onChange={(e) => setBulan(e.target.value)}
-                    className="h-10 px-3  border-b border-white/20 text-sm bg-[#004A7C] hover:border-b-white transition-all  text-white outline-none"
-                >
-                    {MONTHS.map((m) => (
-                        <option key={m.value} value={m.value}>{m.label}</option>
-                    ))}
-                </select>
-            )}
+            <div className="flex">
+                {/* Bulan select — muncul hanya jika Bulanan */}
+                {periode === "bulanan" && (
+                    <select
+                        value={bulan}
+                        onChange={(e) => setBulan(e.target.value)}
+                        className="h-10 px-3  border-b border-white/20 text-sm bg-[#004A7C] hover:border-b-white transition-all  text-white outline-none"
+                    >
+                        {MONTHS.map((m) => (
+                            <option key={m.value} value={m.value}>{m.label}</option>
+                        ))}
+                    </select>
+                )}
 
-            {/* Tahun select — muncul jika Bulanan atau Tahunan */}
-            {(periode === "bulanan" || periode === "tahunan") && (
-                <select
-                    value={tahun}
-                    onChange={(e) => setTahun(Number(e.target.value))}
-                    className="h-10 px-3  border-b border-white/20 text-sm bg-[#004A7C] hover:border-b-white transition-all  text-white outline-none"
-                >
-                    {YEARS.map((y) => (
-                        <option key={y} value={y}>{y}</option>
-                    ))}
-                </select>
-            )}
+                {/* Tahun select — muncul jika Bulanan atau Tahunan */}
+                {(periode === "bulanan" || periode === "tahunan") && (
+                    <select
+                        value={tahun}
+                        onChange={(e) => setTahun(Number(e.target.value))}
+                        className="h-10 px-3  border-b border-white/20 text-sm bg-[#004A7C] hover:border-b-white transition-all  text-white outline-none"
+                    >
+                        {YEARS.map((y) => (
+                            <option key={y} value={y}>{y}</option>
+                        ))}
+                    </select>
+                )}
+            </div>
+
+
         </div>
     );
 
@@ -281,30 +284,6 @@ const Exam = () => {
     return (
         <div className="min-h-screen w-full flex bg-gray-50 overflow-x-hidden">
             <div className="flex-1 min-w-0 flex flex-col bg-gray-50 overflow-x-hidden">
-                {/* <div className="fixed top-0 right-0 left-0 lg:left-64 z-20 bg-gray-50 border-b border-gray-100">
-                    <div className="flex items-center justify-between gap-3 p-4">
-
-                        <div className="flex items-center gap-4 w-full sm:w-auto">
-
-                            <button
-                                className="lg:hidden flex-shrink-0 p-2 rounded-lg hover:bg-gray-100 transition-colors"
-                                onClick={() => setIsSidebarOpen(prev => !prev)}
-                            >
-                                <RxHamburgerMenu size={24} />
-                            </button>
-
-
-
-                        </div>
-
-                        <div className="flex items-center gap-2">
-                            <Notifikasi />
-                            <UserMenuDropdwn />
-                        </div>
-
-                    </div>
-                </div> */}
-
                 <main className="flex-1 px-4 pb-6 overflow-x-hidden mt-24">
                     <motion.div
                         initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}
@@ -367,7 +346,6 @@ const Exam = () => {
                                         </thead>
                                         <tbody className="bg-white">
                                             {pageItems.map((item) => (
-                                                console.log('isis dai pageitem', pageItems),
                                                 < tr key={item.id_motor} className="transition hover:bg-slate-50" >
                                                     <td className="px-4 py-4 text-sm text-slate-700">{item.nama_motor}</td>
                                                     <td className="px-4 py-4 text-sm text-slate-700">{item.nama_kategori}</td>

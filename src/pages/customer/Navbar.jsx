@@ -12,7 +12,6 @@ const Navbar = () => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [infoStore, setInfoStore] = useState([])
   const [logo, setLogo] = useState(null)
-  console.log('isi store', infoStore)
 
 
 
@@ -24,7 +23,6 @@ const Navbar = () => {
         },
       });
       const data = await response.json();
-      console.log('data footer', data)
 
       setInfoStore(data.data[0])
     } catch (error) {

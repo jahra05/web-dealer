@@ -66,21 +66,7 @@ export default function Notifikasi() {
             const stokData = await stokRes.json();
             const pengajuanData = await pengajuanRes.json();
             const pesanData = await pesanRes.json();
-
-
-            console.log("STATUS MESSAGE:", pesanData.data.map(item => ({
-                id: item.id_message,
-                nama: item.nama,
-                status: item.status
-            })));
-            console.log("STOK:", stokData.data)
-
-            console.log("STATUS PENGAJUAN:", pengajuanData.data.map(item => ({
-                id: item.id_pengajuan,
-                nama: item.nama,
-                status: item.status
-            })));
-
+        
             if (stokData.success) {
                 setStokMenipis(stokData.data)
             }
@@ -89,7 +75,6 @@ export default function Notifikasi() {
                 const belumDibaca = pesanData.data.filter(
                     (item) => item.status === "Belum Dibaca"
                 )
-                console.log("MESSAGE BELUM DIBACA:", belumDibaca);
                 setMessageMasuk(belumDibaca)
             }
 
@@ -98,7 +83,6 @@ export default function Notifikasi() {
                     (item) => item.status === "Menunggu"
                 )
 
-                console.log("PENGAJUAN MENUNGGU:", pengajuanBaru);
 
                 setPengajuanMasuk(pengajuanBaru)
             }

@@ -126,7 +126,6 @@ const SimulasiKredit = () => {
                         setAlert({ type: 'error', message: data.message })
                     }
                 } catch (error) {
-                    console.log(error)
                     setAlert({ type: 'error', message: 'Terjadi kesalahan saat menghapus' })
                 } finally {
                     setConfirm(null)
@@ -443,7 +442,6 @@ const SimulasiKredit = () => {
                             <table className="min-w-[700px] w-full">
                                 <thead className="bg-white">
                                     <tr>
-                                        {/* <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">NO</th>  */}
                                         <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Motor</th>
                                         <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Harga</th>
                                         <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Dp</th>

@@ -10,11 +10,12 @@ import { getFunctionUrl, getSupabaseHeaders, } from "../../config/supabase";
 const ProductShowcase = () => {
   const [selectedCategory, setSelectedCategory] = useState('Semua');
   const [selectedVariant, setSelectedVariant] = useState('Semua');
-  // const [selectedType, setSelectedType] = useState('Semua');
+  const [currentPage, setCurrentPage] = useState(1)
+  const itemsPerPage = 4
+
 
   const [bikes, setBikes] = useState([])
   const [kategori, setKategori] = useState([]);
-  // const [tipe, setTipe] = useState([]);
 
   const getTipe = async () => {
     try {
@@ -59,7 +60,6 @@ const ProductShowcase = () => {
       });
       const data = await response.json();
 
-      console.log(data);
       if (data.success) {
         setBikes(data.data)
       }
@@ -70,8 +70,6 @@ const ProductShowcase = () => {
   useEffect(() => {
     getMotor();
     getKategori();
-    getTipe();
-    // getVarian();
   }, []);
 
   const filteredBikes = useMemo(() => {
@@ -85,18 +83,29 @@ const ProductShowcase = () => {
         selectedVariant === "Semua" ||
         bike.nama_varian.toLowerCase() === selectedVariant.toLowerCase();
 
-      // const matchType =
-      //   selectedType === "Semua" ||
-      //   bike.nama_tipe.toLowerCase() === selectedType.toLowerCase();
-
       return matchCategory && matchVariant;
     });
   }, [bikes, selectedCategory, selectedVariant]);
 
+
+  const totalPages = Math.ceil(filteredBikes.length / itemsPerPage);
+
+  const paginateBikes = useMemo(() => {
+    const startIndex = (currentPage - 1) * itemsPerPage;
+
+    return filteredBikes.slice(
+      startIndex,
+      startIndex + itemsPerPage
+    );
+  }, [filteredBikes, currentPage]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [selectedCategory, selectedVariant])
+
   const resetFilters = () => {
     setSelectedCategory('Semua');
     setSelectedVariant('Semua');
-    // setSelectedType('Semua');
   };
 
   return (
@@ -150,28 +159,6 @@ const ProductShowcase = () => {
                   <FiRotateCcw size={20} />
                 </button>
 
-                {/* Type Filter */}
-                {/* <div className="relative">
-                <label className="block text-[10px] font-black text-gray-400 uppercase mb-2 ml-1 tracking-widest">Tipe Motor</label>
-                <select
-                  value={selectedType}
-                  onChange={(e) => setSelectedType(e.target.value)}
-                  className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2"
-                >
-                  <option value="Semua">Semua</option>
-
-                  {tipe.map((item) => (
-                    <option
-                      key={item.id_tipe}
-                      value={item.nama_tipe}
-                    >
-                      {item.nama_tipe}
-                    </option>
-                  ))}
-                </select>
-              </div> */}
-
-
               </div>
             </motion.div>
 
@@ -181,18 +168,16 @@ const ProductShowcase = () => {
             <>
               {filteredBikes.length > 0 ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                  {filteredBikes.map((bike, index) => (
+                  {paginateBikes.map((bike, index) => (
                     <motion.div
                       key={bike.id_motor}
                       initial={{ opacity: 0, y: 40, scale: 0.97 }}
                       whileInView={{ opacity: 1, y: 0, scale: 1 }}
                       viewport={{ once: true, amount: 0.15 }}
-                      // animate={{ opacity: 1 }}
                       transition={{ duration: 0.6, delay: index + 0.05, ease: [0.16, 1, 0.3, 1] }}
                       whileHover={{
                         y: -6, transition: {
                           duration: 0.2,
-                          // ease: "easeOut"
                         }
                       }}
                       className="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm hover:shadow-xl transition-shadow group flex flex-col"
@@ -229,6 +214,7 @@ const ProductShowcase = () => {
                 </div>
 
 
+
               ) : (
                 <motion.div
                   initial={{ opacity: 0 }}
@@ -250,6 +236,44 @@ const ProductShowcase = () => {
               )}
             </>
           </div>
+          {totalPages > 1 && (
+            <div className="flex justify-center items-center gap-2 mt-10">
+
+              <button
+                onClick={() => setCurrentPage((prev) => prev - 1)}
+                disabled={currentPage === 1}
+                className="px-4 py-2 rounded-xl border border-gray-200 bg-white
+      text-gray-600 hover:bg-gray-100 disabled:opacity-40
+      disabled:cursor-not-allowed transition-all"
+              >
+                Sebelumnya
+              </button>
+
+              {Array.from({ length: totalPages }, (_, index) => index + 1).map((page) => (
+                <button
+                  key={page}
+                  onClick={() => setCurrentPage(page)}
+                  className={`w-10 h-10 rounded-xl font-bold transition-all ${currentPage === page
+                      ? "bg-blue-900 text-white shadow-md"
+                      : "bg-white border border-gray-200 text-gray-600 hover:bg-gray-100"
+                    }`}
+                >
+                  {page}
+                </button>
+              ))}
+
+              <button
+                onClick={() => setCurrentPage((prev) => prev + 1)}
+                disabled={currentPage === totalPages}
+                className="px-4 py-2 rounded-xl border border-gray-200 bg-white
+      text-gray-600 hover:bg-gray-100 disabled:opacity-40
+      disabled:cursor-not-allowed transition-all"
+              >
+                Selanjutnya
+              </button>
+
+            </div>
+          )}
         </div>
       </section >
     </SectionReveal>

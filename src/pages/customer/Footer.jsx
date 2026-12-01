@@ -24,7 +24,6 @@ const Footer = () => {
         },
       });
       const data = await response.json();
-      console.log('data footer', data)
 
       setFooter(data.data[0])
     } catch (error) {

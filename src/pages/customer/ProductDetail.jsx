@@ -41,9 +41,6 @@ const ProductDetail = () => {
 
       const data = await response.json();
 
-      console.log("ID MOTOR:", id);
-      console.log("RESPONSE FOTO:", data);
-
       if (response.ok && data.success) {
         setFotoPartMotor(data.data || []);
       } else {
@@ -104,7 +101,6 @@ const ProductDetail = () => {
         });
         const data = await response.json();
 
-        console.log(data);
 
         if (data.success) {
           setBike(data.data);
@@ -135,8 +131,6 @@ const ProductDetail = () => {
         },
       });
       const data = await response.json();
-      console.log(data);
-
 
       if (data.success) {
         setSpek(data.data)
@@ -178,7 +172,6 @@ const ProductDetail = () => {
   useEffect(() => {
     if (!id) return;
 
-    console.log("ID PRODUK:", id);
     getFotoProduk()
     getSpesifikasi()
     getWarna()

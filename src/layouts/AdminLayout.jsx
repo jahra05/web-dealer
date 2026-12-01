@@ -17,7 +17,6 @@ export default function AdminLayout() {
             <AdminNavbar sidebar={sidebar} setSidebar={setSidebar} isOpen={isSidebarOpen}
                 onClose={() => setIsSidebarOpen(false)} />
 
-            {/* <div className="flex-1 min-w-0 flex flex-col bg-gray-50 overflow-x-hidden"> */}
             {/* Header */}
             {!isSettingPage && (
 
@@ -43,8 +42,6 @@ export default function AdminLayout() {
                 </div>
             )}
 
-
-            {/* </div> */}
 
             <main className="flex-1">
                 <Outlet />

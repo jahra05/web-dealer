@@ -28,7 +28,6 @@ export default function PageForgatPassword() {
             });
 
             const data = await response.json();
-            console.log('data footer', data)
 
             setInfoDealer(data.data[0])
         } catch (error) {
@@ -134,33 +133,6 @@ export default function PageForgatPassword() {
         }
     }
 
-    // const handleSumbit = async (e) => {
-    //     e.preventDefault()
-
-    //     try {
-    //         const response = await fetch(`${import.meta.env.VITE_API_URL}/api/auth/forgot-password`, {
-    //             method: "POST",
-    //             headers: {
-    //                 "Content-Type": "application/json",
-    //             },
-    //             body: JSON.stringify({
-    //                 username, email, passwordBaru, konfirmasiPassword
-    //             })
-    //         })
-    //         const data = await response.json()
-
-    //         if (data.success) {
-    //             setAlert({ type: 'success', message: data.message })
-    //             navigate("/admin/login")
-    //         } else {
-    //             setAlert({ type: 'error', message: data.message })
-    //         }
-    //     } catch (error) {
-    //         console.error(error)
-    //         setAlert({ type: 'error', message: 'tidak dapat terhubung ke server' })
-    //     }
-    // }
-
     return (
         <>
             <div className="p-4">
@@ -258,7 +230,6 @@ export default function PageForgatPassword() {
                 </div>
 
             </div>
-            {/* </div> */}
         </>
     )
 }

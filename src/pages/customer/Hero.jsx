@@ -62,7 +62,6 @@ const Hero = () => {
     try {
       const url = getFunctionUrl("hero");
 
-      console.log("URL HERO:", url);
 
       const response = await fetch(url, {
         headers: {
@@ -72,8 +71,6 @@ const Hero = () => {
 
       const result = await response.text();
 
-      console.log("STATUS HERO:", response.status);
-      console.log("RESPONSE HERO:", result);
 
       const data = JSON.parse(result);
 
@@ -108,53 +105,27 @@ const Hero = () => {
         <div className="lg:grid lg:grid-cols-2 lg:gap-8 items-center">
 
           <motion.div
-            // initial={{ opacity: 0, x: -50 }}
             initial="hidden"
-            // animate={{ opacity: 1, x: 0 }}
             animate="visible"
-            // transition={{ duration: 0.8 }}
             className="relative z-10"
 
           >
             <motion.span variants={heroImageVariants} className="inline-block px-3 py-1 rounded bg-blue-50 text-[#004A7C] text-xs font-bold mb-4">
               DEALER RESMI HONDA
             </motion.span>
-            {/* <span className="inline-block px-3 py-1 rounded bg-blue-50 text-[#004A7C] text-xs font-bold mb-4">
-              DEALER RESMI HONDA
-            </span> */}
+    
             <h1 className="text-4xl md:text-7xl font-black text-gray-900 mb-2 overflow-hidden">
-              {/* <span className="block text-[#006A9E]">{hero.nama_kategori}</span> */}
               <motion.span variants={heroItemVariants} custom={0.1} className="block text-[#006A9E]">
                 {hero.nama_kategori}
               </motion.span>
 
-              {/* {hero.nama_motor} */}
 
               <motion.span variants={heroItemVariants} custom={0.18} className="block">
                 {hero.nama_motor}
               </motion.span>
             </h1>
 
-            {/* <p className="text-lg text-gray-600 mb-8 max-w-lg">
-              {hero.deskripsi}
-            </p> */}
             <motion.span variants={heroItemVariants} custom={0.3} className="text-lg text-gray-600 mb-8 max-w-lg"> {hero.deskripsi}</motion.span>
-
-            {/* <motion.div variants={heroItemVariants} custom={0.4} className="flex flex-wrap gap-4 mb-10">
-              <div className="flex items-center space-x-2 bg-gray-50 px-4 py-2 rounded-full border border-gray-200">
-                <span className="w-5 h-5 flex items-center justify-center bg-gray-200 rounded-full text-[10px]">🔥</span>
-                <span className="text-sm font-bold text-gray-700">Tenaga {hero.tenaga}</span>
-              </div>
-              <div className="flex items-center space-x-2 bg-gray-50 px-4 py-2 rounded-full border border-gray-200">
-                <span className="w-5 h-5 flex items-center justify-center bg-gray-200 rounded-full text-[10px]">⚙️</span>
-                <span className="text-sm font-bold text-gray-700">MESIN {hero.mesin}</span>
-              </div>
-              <div className="flex items-center space-x-2 bg-gray-50 px-4 py-2 rounded-full border border-gray-200">
-                <span className="w-5 h-5 flex items-center justify-center bg-gray-200 rounded-full text-[10px]">✨</span>
-                <span className="text-sm font-bold text-gray-700">Berat {hero.berat}</span>
-              </div>
-            </motion.div> */}
-
             <motion.div variants={heroItemVariants} custom={0.5} className="flex flex-col sm:flex-row gap-4">
               <button
                 onClick={scrollToSimulation}
@@ -173,9 +144,6 @@ const Hero = () => {
           </motion.div>
 
           <motion.div
-            // initial={{ opacity: 0, scale: 0.8 }}
-            // animate={{ opacity: 1, scale: 1 }}
-            // transition={{ duration: 0.8 }}
             variants={heroImageVariants}
             initial="hidden"
             animate="visible"
@@ -201,11 +169,6 @@ const Hero = () => {
                 ease: "easeInOut",
               }}
             >
-              {/* <img
-                src="src/assets/hondaImg.png"
-                alt={hero.nama_motor}
-                className="w-full h-auto drop-shadow-2xl scale-110"
-              /> */}
             </motion.div>
 
             <img

@@ -2,8 +2,8 @@ import confirm from '../assets/check-mark.png'
 
 export default function ConfirmAlert({ title, message, onConfirm, onCancel, confirmText = 'Hapus', cancelText = 'Batal' }) {
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4 py-2">
-            <div className="w-full max-w-lg lg:max-w-md h-60 overflow-auto rounded-3xl bg-white shadow-2xl text-center flex justify-center items-center">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4 py-4">
+            <div className="w-full max-w-lg lg:max-w-md h-72 overflow-auto rounded-3xl bg-white shadow-2xl text-center flex justify-center items-center">
                 <div className='flex items-center flex-col gap-4'>
                     <div className={`relative flex items-center justify-center w-24 h-24 rounded-full bg-white shadow-[0_0_35px_rgba(96,165,250,0.35)]`}>
                         <img

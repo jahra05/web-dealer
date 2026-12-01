@@ -17,7 +17,6 @@ const BUNGA_BY_TENOR = {
 const CreditSimulation = ({ initialBikeId = "beat" }) => {
   const [motorDisplay, setMotorDisplay] = useState([]);
   const [selected, setSelected] = useState(null);
-  console.log('selcet dp ', selected)
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [dp, setDp] = useState(500000);
   const [tenor, setTenor] = useState(11);

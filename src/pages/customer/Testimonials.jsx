@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-// import { testimonials } from '../data/siteData';
 import { IoMdStar } from 'react-icons/io';
 import { motion } from 'framer-motion';
 import SectionReveal from '../../components/SectionReveal';
@@ -18,7 +17,6 @@ const Testimonials = () => {
       });
 
       const data = await response.json();
-      console.log(data.data)
 
       if (data.success) {
         setTestimoni(data.data);
@@ -49,9 +47,14 @@ const Testimonials = () => {
 
                 <div className='flex justify-between items-center'>
                   <div className="flex items-center space-x-4">
-                    <motion.img initial={{ opacity: 0, scale: 0 }} whileHover={{ opacity: 1, scale: 1 }}
-                      viewport={{ once: true }} transition={{ duration: 0.5, delay: index * 0.07 + 0.1 }} src={`${item.foto}`}
-                      alt={item.nama} className="w-12 h-12 rounded-full border-2 border-white shadow-sm" />
+                    <img
+                      src={item.foto}
+                      alt={item.nama || "Foto pembeli"}
+                      onError={(e) => {
+                        console.log("Gambar gagal dimuat:", item.foto);
+                      }}
+                      className="w-12 h-12 rounded-full border-2 border-white shadow-sm object-cover"
+                    />
                     <div>
                       <h4 className="font-bold text-gray-900 text-sm">{item.nama}</h4>
                       <p className="text-[10px] font-bold text-gray-400">{item.pekerjaan}</p>
@@ -72,7 +75,7 @@ const Testimonials = () => {
                 </div>
 
                 <motion.p
-                  initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ direction: 0.5, delay: index * 0.07 + 0.25 }}
+                  initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.5, delay: index * 0.07 + 0.25 }}
                   className="text-gray-600 text-sm italic mt-4 leading-relaxed">
                   "{item.isi_testimoni}"
                 </motion.p>

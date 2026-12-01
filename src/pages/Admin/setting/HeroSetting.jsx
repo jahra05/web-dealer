@@ -78,7 +78,7 @@ export default function HeroSetting() {
     const getMotor = async () => {
         try {
             const response = await fetch(
-                getFunctionUrl('motot'), {
+                getFunctionUrl('motor'), {
                 headers: {
                     ...getSupabaseHeaders()
                 }

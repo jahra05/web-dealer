@@ -9,11 +9,6 @@ function Table({ columns, data, renderActions, rowKey = 'id', onRowClick }) {
                                 {column.label}
                             </th>
                         ))}
-                        {/* {renderActions && (
-                            <th className="px-5 py-4 font-semibold">
-                                Aksi
-                            </th>
-                        )} */}
                     </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100">

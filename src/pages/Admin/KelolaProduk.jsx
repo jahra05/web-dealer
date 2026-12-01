@@ -28,7 +28,6 @@ const KelolaProduk = () => {
     const [page, setPage] = useState(1)
     const rowsPerPage = 7
     const [products, setProducts] = useState([]);
-    console.log('semuda data produk motor terpanggil', products)
     const token = localStorage.getItem("token")
     const [isModalOpen, setIsModalOpen] = useState(false)
     const [kategori, setKategori] = useState([])
@@ -131,8 +130,8 @@ const KelolaProduk = () => {
             // KONDISI 1: Produk tidak memiliki pengajuan kredit
             if (jumlahPengajuan === 0) {
                 setConfirm({
-                    title: "Konfirmasi Hapus Produk",
-                    message: `Apakah kamu yakin ingin menghapus produk "${item.nama_motor}" secara permanen? Seluruh data tersebut akan dihapus secara permanen dan tidak dapat dikembalikan.`,
+                    title: `Apakah kamu yakin ingin menghapus produk "${item.nama_motor}"`,
+                    message: `secara permanen? Seluruh data tersebut akan dihapus secara permanen dan tidak dapat dikembalikan.`,
                     onConfirm: hapusProduk,
                     onCancel: () => setConfirm(null),
                 });
@@ -247,7 +246,7 @@ const KelolaProduk = () => {
         try {
             const response = await fetch(getFunctionUrl('warna'))
             const data = await response.json()
-            console.log(data.data)
+
             if (data.success) {
                 setWarna(data.data)
             }
@@ -266,9 +265,7 @@ const KelolaProduk = () => {
             });
 
             const data = await response.json();
-            console.log("DATA TIPE DARI API:", data.data);
 
-            console.log(tipe)
             if (data.success) {
                 setTipe(data.data);
             }
@@ -289,10 +286,7 @@ const KelolaProduk = () => {
                 }
             })
             const data = await response.json()
-            console.log("DATA KATEGORI DARI KATEGORI:", data.data);
-            console.log("STATUS", response.status)
 
-            console.log(kategori)
             if (data.success) {
                 setKategori(data.data)
             }
@@ -312,7 +306,7 @@ const KelolaProduk = () => {
 
 
             const data = await response.json();
-            console.log(data)
+
             if (data.success) {
                 setProducts(data.data);
             } else {
@@ -331,7 +325,6 @@ const KelolaProduk = () => {
     }, [])
 
     const filteredProducts = products.filter((item) => {
-        console.log('isi produl', products);
         const searchLower = search.toLowerCase().trim()
 
         const cocokSearch =
@@ -355,15 +348,26 @@ const KelolaProduk = () => {
         setPage(1)
     }, [search, selectKategori])
 
+    const parseHarga = (value) => {
+        return Number(String(value).replace(/[.,\s]/g, ""))
+    }
+
     const handleSubmit = async () => {
 
         const dataForm = new FormData();
-
+        const hargaNumber = parseHarga(formData.harga);
+        if (!Number.isSafeInteger(hargaNumber) || hargaNumber <= 0) {
+            setAlert({
+                type: "warning",
+                message: "Harga motor tidak valid",
+            });
+            return;
+        }
 
         dataForm.append("nama_motor", formData.nama_motor);
         dataForm.append("id_kategori", formData.id_kategori);
         dataForm.append("id_tipe", formData.id_tipe);
-        dataForm.append("harga", formData.harga);
+        dataForm.append("harga", String(hargaNumber));
         dataForm.append("stok", formData.stok);
         dataForm.append("tahun", formData.tahun);
         dataForm.append("deskripsi", formData.deskripsi);
@@ -374,21 +378,10 @@ const KelolaProduk = () => {
 
         try {
 
-            console.log("DATA FORM MOTOR:", {
-                nama_motor: formData.nama_motor,
-                id_kategori: formData.id_kategori,
-                id_tipe: formData.id_tipe,
-                harga: formData.harga,
-                stok: formData.stok,
-                tahun: formData.tahun,
-                deskripsi: formData.deskripsi,
-                gambar: formData.gambar
-            });
+         
 
-            console.log("ISI FORMDATA:");
 
             for (const [key, value] of dataForm.entries()) {
-                console.log(key, value);
             }
             const response = await fetch(
                 getFunctionUrl('motor'),
@@ -402,8 +395,16 @@ const KelolaProduk = () => {
                 }
             );
 
-            const data = await response.json();
-            console.log(data);
+
+            const responseText = await response.text();
+            let data;
+
+            try {
+                data = JSON.parse(responseText);
+            } catch {
+                throw new Error("Respons server bukan JSON yang valid");
+            }
+
 
             if (data.success) {
                 const idMotor = data.id;
@@ -535,9 +536,9 @@ const KelolaProduk = () => {
                             }} >
 
 
-                            <div className="space-y-4" onClick={(item) => navigate(`/admin/detailProduk/${item.id_motor}`)}>
+                            <div className="space-y-4">
                                 {products.map((item, index) => (
-                                    <motion.div
+                                    <motion.div onClick={() => navigate(`/admin/detailProduk/${item.id_motor}`)}
                                         initial={{ opacity: 0, y: 20 }}
                                         animate={{ opacity: 1, y: 0 }}
                                         transition={{
@@ -563,9 +564,13 @@ const KelolaProduk = () => {
                                                 }`} >{item.status}</span>
 
                                             <div className="absolute top-3 right-3 ">
-                                                <button type="button" onClick={() => setOpenDrapMenu(openDrapMenu === item.id_motor ? null : item.id_motor)}><MdMoreHoriz size={20}
-                                                    className="flex h-8 w-8 items-center justify-center rounded-full bg-white shadow-sm"
-                                                />
+                                                <button type="button"
+                                                    onClick={() => {
+                                                        e.stopPropagation();
+                                                        setOpenDrapMenu(openDrapMenu === item.id_motor ? null : item.id_motor)
+                                                    }}><MdMoreHoriz size={20}
+                                                        className="flex h-8 w-8 items-center justify-center rounded-full bg-white shadow-sm"
+                                                    />
                                                 </button>
 
                                                 <AnimatePresence>
@@ -581,8 +586,6 @@ const KelolaProduk = () => {
                                                             <button
                                                                 type="button"
                                                                 onClick={() => {
-                                                                    console.log("KLIK KELOLA WARNA");
-
                                                                     setEditWarna({
                                                                         id_motor: item.id_motor,
                                                                         id_warna: "",

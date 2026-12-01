@@ -120,13 +120,9 @@ const PageMessage = () => {
             const response = await fetch(url, {
                 headers: getSupabaseHeaders()
             });
-            console.log("🔗 GET CONTACT:", url);
 
 
             const data = await response.json();
-
-            console.log("📡 STATUS:", response.status);
-            console.log("📦 RESPONSE:", data);
 
             if (!response.ok) {
                 throw new Error(data.message || "Gagal mengambil data contact");

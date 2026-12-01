@@ -127,7 +127,6 @@ const FaqAdmin = () => {
                         setAlert({ type: 'error', message: data.message })
                     }
                 } catch (error) {
-                    console.log(error)
                     setAlert({ type: 'error', message: 'Terjadi kesalahan saat menghapus' })
                 } finally {
                     setConfirm(null)

@@ -25,7 +25,6 @@ export default function Detailproduk() {
     const [spesifikasi, setSpesifikasi] = useState([])
     const [kategoriSpesifikasi, setKategoriSpesifikasi] = useState([])
     const [colorMotor, setColorMotor] = useState([])
-    console.log("isi dari state motor", motor)
 
     const [isOpenPartMotor, setIsOpenPartMotor] = useState(false)
     const [isAddOpen, setIsAddOpen] = useState(false);
@@ -77,8 +76,6 @@ export default function Detailproduk() {
         gambar: null
     })
 
-    console.log("Form produk:", formProduk)
-
 
     const handleEditMotor = (item) => {
         setFormProduk({
@@ -119,7 +116,6 @@ export default function Detailproduk() {
                         }
                     )
                     const data = await response.json()
-                    console.log('Status,', response.status)
 
                     if (!response.ok) {
                         alert("gagal menghaspus")
@@ -145,7 +141,6 @@ export default function Detailproduk() {
 
     const handleStatus = async (id) => {
         const statusBaru = motor.status === "Aktif" ? "Nonaktif" : "Aktif";
-        console.log("status produk", statusBaru)
         try {
             const response = await fetch(getFunctionUrl(`motor/${id}/status`),
                 {
@@ -195,11 +190,9 @@ export default function Detailproduk() {
             );
 
             const data = await response.json();
-            console.log(data);
 
             if (data.success) {
                 const idMotor = data.id;
-                // console.log("id motor baru", idMotor);
                 setAlert({
                     type: "success",
                     message: "Produk berhasil ditambahkan"
@@ -213,7 +206,6 @@ export default function Detailproduk() {
                 })
             }
         } catch (error) {
-            console.log(error);
             setAlert({
                 type: 'error',
                 message: data.message
@@ -416,7 +408,6 @@ export default function Detailproduk() {
                 headers: getSupabaseHeaders(),
             });
             const data = await response.json()
-            console.log(data.data)
             if (data.success) {
                 const warnaMotorIni = data.data.filter((warna) => String(warna.id_motor) === String(id))
                 setColorMotor(warnaMotorIni)
@@ -436,7 +427,6 @@ export default function Detailproduk() {
     }
 
     const handleEditFoto = (id_foto) => {
-        console.log("ID FOTO DIPILIH:", id_foto);
 
         const foto = fotoMotor.find(
             (item) => String(item.id_foto) === String(id_foto)
@@ -471,7 +461,6 @@ export default function Detailproduk() {
     const addFotoProduk = async () => {
         try {
             if (!formPartMotor.gambar) {
-                console.log("silahkan pilih foto bagia motor");
                 return;
             }
             const formData = new FormData()
@@ -490,10 +479,8 @@ export default function Detailproduk() {
             }
             );
             const data = await response.json();
-            console.log("HASIL ADD FOTO", data)
 
             if (!response.ok) {
-                console.log("gagal berhasil ditambahkan")
                 return;
             }
             setIsAddOpen(false)
@@ -519,12 +506,9 @@ export default function Detailproduk() {
                 }
             })
             const data = await response.json();
-            console.log("Hasil delete foto", data)
             if (!response.ok) {
-                console.log("gagal menghapus foto", data.message)
                 return;
             }
-            console.log("foto berhasil dihapus")
             await getFotoProduk()
         } catch (error) {
             console.log("ERROR DELETE FOTO", error)
@@ -543,8 +527,6 @@ export default function Detailproduk() {
 
             formData.append("keterangan", formPartMotor.keterangan);
 
-            console.log("KETERANGAN:", keterangan);
-            console.log("GAMBAR BARU:", gambar);
 
             const response = await fetch(
                 getFunctionUrl(`foto_motor/${editFoto}`),
@@ -560,14 +542,11 @@ export default function Detailproduk() {
 
             const data = await response.json();
 
-            console.log("HASIL UPDATE FOTO:", data);
 
             if (!response.ok) {
-                console.log("Gagal mengupdate foto:", data.message);
                 return;
             }
 
-            console.log("Foto berhasil diupdate");
 
             setEditFoto(null);
             setFormPartMotor({
@@ -622,10 +601,8 @@ export default function Detailproduk() {
                 })
             })
             const data = await response.json()
-            console.log("HASIL UPDATE SPESIDIKASI", data)
 
             if (!response.ok) {
-                console.log("gagal update", data.message)
                 return
             }
 
@@ -643,12 +620,7 @@ export default function Detailproduk() {
     }
 
     const addSpecProduk = async () => {
-        console.log("DATA YANG DIKIRIM:", {
-            id,
-            id_kategori_spesifikasi: formSpesifikasi.id_kategori_spesifikasi,
-            nama_spesifikasi: formSpesifikasi.nama_spesifikasi,
-            nilai: formSpesifikasi.nilai
-        });
+    
         try {
             const response = await fetch(getFunctionUrl('spesifikasi'), {
                 method: "POST",
@@ -664,10 +636,8 @@ export default function Detailproduk() {
                 })
             })
             const data = await response.json()
-            console.log("HASIL ADD SPESIFIKASI", data)
 
             if (!response.ok) {
-                console.log("gagal", data.message)
                 return
             }
             setIsSpecOpen(false)
@@ -692,7 +662,7 @@ export default function Detailproduk() {
                 headers: getSupabaseHeaders(),
             });
             const data = await response.json()
-            console.log('daftar spesifikasi', data)
+
             if (data.success) {
                 setKategoriSpesifikasi(data.data)
             }
@@ -707,7 +677,7 @@ export default function Detailproduk() {
                 headers: getSupabaseHeaders(),
             });
             const data = await response.json()
-            console.log(data)
+
             if (data.success) {
                 setSpesifikasi(data.data)
             }
@@ -751,21 +721,17 @@ export default function Detailproduk() {
     const getFotoProduk = async () => {
 
         try {
-            console.log("ID MOTOR:", id);
 
             const response = await fetch(
                 getFunctionUrl(`foto_motor/${id}`), {
                 headers: getSupabaseHeaders(),
             });
 
-            console.log("STATUS:", response.status);
 
             const data = await response.json();
 
-            console.log("RESPONSE FOTO:", data);
 
             if (data.success) {
-                console.log("DATA FOTO:", data.data);
                 setFototMotor(data.data)
             }
         } catch (error) {
@@ -779,8 +745,6 @@ export default function Detailproduk() {
         getKategoriSpesifikasi()
         getWarna()
     }, [id])
-    console.log("Data spesifikasi:", spesifikasi);
-    console.log("Group spesifikasi:", groupSpesifikasi);
     return (
         <>
             <div className="min-h-screen w-full flex bg-gray-50 overflow-x-hidden" >
@@ -801,16 +765,23 @@ export default function Detailproduk() {
                                         <span>Kembali ke Daftar Motor</span>
                                     </motion.button>
 
-                                    {motor?.gambar && (
+                                    {motor && (
                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 
                                             <div className=' flex flex-col gap-4  px-2 '>
                                                 <div className="flex flex-col gap-3">
-                                                    <img
-                                                        src={selectFoto?.gambar || motor.gambar}
-                                                        alt={selectFoto?.keterangan || motor.nama_motor}
-                                                        className="h-80 w-full rounded-md object-contain"
-                                                    />
+                                                    {selectFoto?.gambar || motor.gambar ? (
+                                                        <img
+                                                            src={selectFoto?.gambar || motor.gambar}
+                                                            alt={selectFoto?.keterangan || motor.nama_motor}
+                                                            className="h-80 w-full rounded-md object-contain"
+                                                        />
+                                                    ) : (
+                                                        <div className='h-80 w-full flex items-center justify-center rounded-md bg-gray-100'>
+                                                            <p className='text-sm text-gray-400'>Gambar belum terdesedia</p>
+                                                        </div>
+                                                    )}
+
 
                                                     {/* Tombol edit dan hapus untuk foto terpilih */}
                                                     {selectFoto && (
@@ -1085,9 +1056,7 @@ export default function Detailproduk() {
                     </main>
                 </div >
             </div >
-            <div>
 
-            </div>
 
             {/* modal color */}
 

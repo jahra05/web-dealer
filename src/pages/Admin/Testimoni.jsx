@@ -79,7 +79,6 @@ const Testimoni = () => {
     };
 
     const handleEdit = (item) => {
-        console.log(item);
 
         setIsEdit(true)
         setSelected(item.id_testimoni)
@@ -143,8 +142,6 @@ const Testimoni = () => {
 
             const result = await response.json();
 
-            console.log("STATUS:", response.status);
-            console.log("RESPONSE:", result);
 
             if (result.success) {
                 setAlert({
@@ -218,7 +215,6 @@ const Testimoni = () => {
             const response = await fetch(getFunctionUrl('testimoni'));
             const data = await response.json();
 
-            console.log(data.data)
 
             if (data.success) {
                 setTestimoni(data.data);

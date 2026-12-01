@@ -102,7 +102,6 @@ const AdminNavbar = ({ sidebar, setSidebar, isOpen = false, onClose = () => { } 
       `}>
 
         <div className='flex  items-center justify-between'>
-          {/* <div className={sidebar ? 'hidden' : 'block p-4'}> */}
           <div className={`p-4 overflow-hidden transition-all duration-300 ease-in-out ${sidebar ? 'w-0 opacity-0 px-0' : 'w-auto opacity-100'}`}>
             <Link to="/admin/dashboard" className="flex items-center gap-3 no-underline">
               <div className="w-8 h-8 flex items-center justify-center bg-white text-white rounded-lg shadow-sm flex-shrink-0">
@@ -184,7 +183,7 @@ const AdminNavbar = ({ sidebar, setSidebar, isOpen = false, onClose = () => { } 
         />
 
         <aside
-          className={`fixed top-0 left-0 z-50 h-full w-64 bg-white shadow-xl transform transition-transform duration-300 ease-in-out ${isOpen ? 'translate-x-0' : '-translate-x-full'
+          className={`fixed top-0 left-0 z-50 h-full w-72 bg-white shadow-xl transform transition-transform duration-300 ease-in-out ${isOpen ? 'translate-x-0' : '-translate-x-full'
             }`}
         >
           <div className="flex items-center justify-between p-4 border-b border-gray-100">

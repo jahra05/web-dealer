@@ -57,7 +57,6 @@ const FAQ = () => {
                     <motion.div animate={{ rotate: openIndex === item ? 45 : 0 }} transition={{ duration: 0.25, ease: "easeOut" }} className='flex-shrink-0 ml-4'>
                       <FaPlus size={18} className={openIndex === item ? 'text-gray-700' : 'text-gray-400'} />
                     </motion.div>
-                    {/* {openIndex === item ? <FaMinus size={18} className="hover:text-[#4B5563]" /> : <FaPlus size={18} className="text-gray-400" />} */}
                   </button>
                   <AnimatePresence initial={false}>
                     {openIndex === item && (

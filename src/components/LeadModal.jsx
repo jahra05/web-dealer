@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-// replaced react-hot-toast with CustomAlert
 import CustomAlert from './CustomAlert'
 import { motion, AnimatePresence } from 'framer-motion';
 import { IoIosClose } from 'react-icons/io';
@@ -7,7 +6,6 @@ import { getFunctionUrl, getSupabaseHeaders } from "../config/supabase";
 
 
 const LeadModal = ({ isOpen, onClose, bike, tenor, }) => {
-  console.log("bike dari props =", bike);
   const [formData, setFormData] = useState({
     nama: "",
     no_hp: "",
@@ -59,13 +57,10 @@ const LeadModal = ({ isOpen, onClose, bike, tenor, }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log(formData);
+
     if (!validate()) return;
-    console.log("FormData sebelum dikirim =", formData);
-    console.log("Bike =", bike);
+
     try {
-      console.log("bike =", bike);
-      console.log("formData =", formData);
       const response = await fetch(
         getFunctionUrl('pengajuan'),
         {
@@ -79,7 +74,6 @@ const LeadModal = ({ isOpen, onClose, bike, tenor, }) => {
       );
 
       const data = await response.json();
-      console.log(data);
 
       if (data.success) {
 
@@ -109,7 +103,6 @@ const LeadModal = ({ isOpen, onClose, bike, tenor, }) => {
 
     } catch (error) {
 
-      console.log(error);
       setAlert({ type: 'error', message: 'Terjadi kesalahan.' })
 
     }

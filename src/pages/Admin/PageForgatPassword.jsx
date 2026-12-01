@@ -55,10 +55,10 @@ export default function PageForgatPassword() {
             const response = await fetch(getFunctionUrl('auth/sendOtp'), {
                 method: "POST",
                 headers: {
-                    ...getFunctionUrl()
+                    ...getSupabaseHeaders()
                 },
                 body: JSON.stringify({
-                    email
+                    email: email.trim()
                 })
             })
             const data = await response.json();

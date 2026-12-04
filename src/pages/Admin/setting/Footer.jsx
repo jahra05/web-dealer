@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { BiChevronLeft } from "react-icons/bi";
 import { getFunctionUrl, getSupabaseHeaders, SUPABASE_PUBLISHABLE_KEY, } from "../../../config/supabase"
+import CustomAlert from "../../../components/CustomAlert";
 
 
 export default function Footer() {
@@ -11,6 +12,7 @@ export default function Footer() {
     const [footer, setFooter] = useState([])
     const [alert, setAlert] = useState(null)
     const navigate = useNavigate()
+    const token = localStorage.getItem("token");
 
     const getFooter = async () => {
         try {
@@ -29,13 +31,13 @@ export default function Footer() {
 
     const updateFooter = async () => {
 
-
         try {
             const response = await fetch(getFunctionUrl(`footer/${footer.id_footer}`), {
                 method: "PUT",
                 headers: {
                     ...getSupabaseHeaders(),
-                    Authorization: `Bearer ${token}`
+                    Authorization: `Bearer ${token}`,
+                    "Content-Type": "application/json"
                 },
                 body: JSON.stringify(footer),
             });

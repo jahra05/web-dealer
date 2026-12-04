@@ -54,7 +54,6 @@ export default function PageForgatPassword() {
 
             const url = getFunctionUrl("auth/sendOtp");
 
-            console.log("URL OTP:", url);
 
             const response = await fetch(url, {
                 method: "POST",
@@ -66,11 +65,9 @@ export default function PageForgatPassword() {
                 })
             });
 
-            console.log("STATUS OTP:", response.status);
 
             const data = await response.json();
 
-            console.log("RESPONSE OTP:", data);
 
             if (data.success) {
                 setAlert({

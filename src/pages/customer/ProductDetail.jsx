@@ -6,8 +6,9 @@ import { FaMessage, FaStar } from "react-icons/fa6";
 import { FaArrowCircleLeft, FaCheckCircle } from 'react-icons/fa';
 import { IoSend } from 'react-icons/io5';
 import { MdOutlineKeyboardArrowLeft } from 'react-icons/md';
-import { tr } from 'framer-motion/client';
+import { object, tr } from 'framer-motion/client';
 import { getFunctionUrl, getSupabaseHeaders, } from "../../config/supabase";
+import { CgChevronUp } from 'react-icons/cg';
 
 const ProductDetail = () => {
   const { id } = useParams();
@@ -28,7 +29,7 @@ const ProductDetail = () => {
   const [monthlyInstallment, setMonthlyInstallment] = useState(0);
   const [spek, setSpek] = useState([])
   const [warna, setWarna] = useState([])
-
+  const [openKategori, setOpenKategori] = useState(null)
 
 
   const getFotoProduk = async () => {
@@ -237,7 +238,7 @@ const ProductDetail = () => {
         <div className="lg:grid lg:grid-cols-2 lg:gap-16">
           {/* Left Column: Image and Specs */}
           <div>
-            <div className="bg-gray-50 rounded-[40px] p-8 md:p-12 mb-8 flex flex-col items-center justify-center relative overflow-hidden border border-gray-100 min-h-[300px] md:min-h-[500px]">
+            <div className="bg-gray-50 rounded-md  mb-8  relative overflow-hidden border border-gray-100">
               <AnimatePresence mode="wait">
                 <AnimatePresence mode="wait">
                   <motion.img
@@ -258,64 +259,126 @@ const ProductDetail = () => {
                         (foto) => String(foto.id_foto) === String(pilihFoto)
                       )?.keterangan || bike.nama_motor
                     }
-                    className="w-full h-auto drop-shadow-2xl relative z-10 object-contain max-h-[400px]"
+                    className="w-full h-auto drop-shadow-2xl relative z-10 object-contain max-h-[400px] rounded-md"
                   />
                 </AnimatePresence>
               </AnimatePresence>
-              {fotoPartMotor.length > 0 && (
-                <div className='relative z-10 mt-5 flex max-w-full gap-3 overflow-x-auto pb-2'>
-                  <button type='button' onClick={() => setPilihFoto("")}
-                    className={`h-20 w-20 shrink-0 overflow-hidden rounded-xl border-2 bg-white ${!pilihFoto ? "border-[#00345F]" : "border-gray-200"}`}>
+
+
+            </div>
+
+            {fotoPartMotor.length > 0 && (
+              <div className='relative z-10 mb-4 flex max-w-full gap-3 overflow-x-auto pb-2 justify-center'>
+                <button type='button' onClick={() => setPilihFoto("")}
+                  className={`h-20 w-20 shrink-0 overflow-hidden rounded-xl border-2 bg-white ${!pilihFoto ? "border-[#00345F]" : "border-gray-200"}`}>
+                  <img
+                    src={bike.gambar}
+                    alt={bike.nama_motor}
+                    className="h-full w-full object-contain"
+                  />
+                </button>
+
+                {fotoPartMotor.map((foto) => (
+                  <button
+                    key={foto.id_foto}
+                    type="button"
+                    onClick={() => setPilihFoto(String(foto.id_foto))}
+                    className={`h-20 w-20 shrink-0 overflow-hidden rounded-xl border-2 bg-white ${String(pilihFoto) === String(foto.id_foto)
+                      ? "border-[#00345F]"
+                      : "border-gray-200"
+                      }`}
+                  >
                     <img
-                      src={bike.gambar}
-                      alt={bike.nama_motor}
-                      className="h-full w-full object-contain"
+                      src={foto.gambar}
+                      alt={foto.keterangan || "Foto motor"}
+                      className="h-full w-full "
                     />
                   </button>
-
-                  {fotoPartMotor.map((foto) => (
-                    <button
-                      key={foto.id_foto}
-                      type="button"
-                      onClick={() => setPilihFoto(String(foto.id_foto))}
-                      className={`h-20 w-20 shrink-0 overflow-hidden rounded-xl border-2 bg-white ${String(pilihFoto) === String(foto.id_foto)
-                        ? "border-[#00345F]"
-                        : "border-gray-200"
-                        }`}
-                    >
-                      <img
-                        src={foto.gambar}
-                        alt={foto.keterangan || "Foto motor"}
-                        className="h-full w-full object-contain"
-                      />
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            <div>
-              <motion.h4
-                initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-                className="font-black text-gray-900 mb-6 uppercase tracking-wider text-sm">Spesifikasi Utama</motion.h4>
-              <div className='mt-6 space-y-8'>
-
-                {Object.values(groupSpesifikasi).map((kategori) => (
-                  <div key={kategori.id_kategori_spesifikasi} className='flex flex-col pb-2'>
-                    <h3 className='text-sm font-bold uppercase tracking-wide text-[#004A7C]'>{kategori.nama_kategori}</h3>
-                    <div className='mt-3 border-t-2 border-gray-100'>
-                      {kategori.items.map((item) => (
-                        <div key={item.id_speksifikasi} className='flex justify-between gap-6 py-3'>
-                          <span className='text-sm text-gray-500'>{item.nama_spesifikasi}</span>
-                          <span className='text-sm font-medium text-gray-800 text-right'>{item.nilai}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
                 ))}
               </div>
+            )}
+            <div>
+              <motion.h4
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{
+                  duration: 0.6,
+                  ease: [0.16, 1, 0.3, 1]
+                }}
+                className='font-black text-gray-900 mb-6 uppercase tracking-wider text-sm'>
+                Spesifikasi Utama
+              </motion.h4>
+
+
+              <div className='mt-6 space-y-3'>
+
+                {Object.values(groupSpesifikasi || {}).length === 0 ? (
+                  <div className='py-8 text-center'>
+                    <p className='text-sm text-gray-500'>
+                      Spesifikasi motor belum tersedia
+                    </p>
+                  </div>
+                ) : (
+                  Object.values(groupSpesifikasi).map((kategori) => (
+                    <div className='overflow-hidden rounded-xl border-gray-100' key={kategori.id_kategori_spesifikasi}>
+                      <button type='button'
+                        onClick={() => setOpenKategori(openKategori === kategori.id_kategori_spesifikasi ? null : kategori.id_kategori_spesifikasi)}
+                        className="flex w-full items-center justify-between gap-3 bg-gray-50 px-4 py-4 text-left transition-colors hover:bg-gray-100"
+                      >
+                        <span className="text-sm font-bold uppercase tracking-wide text-[#004A7C]">
+                          {kategori.nama_kategori}
+                        </span>
+
+                        <motion.div animate={{
+                          rotate:
+                            openKategori === kategori.id_kategori_spesifikasi
+                              ? 180
+                              : 0
+                        }}
+                          transition={{ duration: 0.25 }}
+                          className="shrink-0 text-gray-500"
+                        >
+                          <CgChevronUp size={18} />
+                        </motion.div>
+                      </button>
+
+                      <AnimatePresence initial={false}>
+                        {openKategori === kategori.id_kategori_spesifikasi && (
+                          <motion.div
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: "auto", opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            transition={{ duration: 0.3 }}
+                            className="overflow-hidden"
+                          >
+                            <div className="divide-y divide-gray-100 px-4">
+                              {kategori.items.map((item) => (
+                                <div
+                                  key={item.id_speksifikasi}
+                                  className="flex items-start justify-between gap-4 py-3"
+                                >
+                                  <span className="text-sm text-gray-500">
+                                    {item.nama_spesifikasi}
+                                  </span>
+
+                                  <span className="text-sm font-medium text-gray-800 text-right">
+                                    {item.nilai}
+                                  </span>
+                                </div>
+                              ))}
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+
+                    </div>
+                  ))
+                )}
+              </div>
             </div>
+
+
           </div>
 
           {/* Right Column: Info and Simulation Summary */}

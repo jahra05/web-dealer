@@ -67,7 +67,6 @@ const LeadModal = ({ isOpen, onClose, bike, tenor, }) => {
           method: "POST",
           headers: {
             ...getSupabaseHeaders(),
-            Authorization: `Bearer ${token}`
           },
           body: JSON.stringify(formData)
         }

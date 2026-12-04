@@ -45,7 +45,6 @@ export default function Detailproduk() {
     }
 
     const navigate = useNavigate()
-
     const token = localStorage.getItem("token")
 
     const [formColor, setFormColor] = useState({
@@ -76,7 +75,6 @@ export default function Detailproduk() {
         gambar: null
     })
 
-
     const handleEditMotor = (item) => {
         setFormProduk({
             nama_motor: item.nama_motor,
@@ -93,7 +91,6 @@ export default function Detailproduk() {
         setPreviewGambar(item.gambar)
         setIsOpenEditProduk(true)
     }
-
 
     const closeModalProduk = () => {
         setIsOpenEditProduk(false)
@@ -116,7 +113,6 @@ export default function Detailproduk() {
                         }
                     )
                     const data = await response.json()
-
                     if (!response.ok) {
                         alert("gagal menghaspus")
                     }
@@ -132,11 +128,9 @@ export default function Detailproduk() {
                 } finally {
                     setConfirm(null)
                 }
-
             },
             onCancel: () => setConfirm(null)
         })
-
     }
 
     const handleStatus = async (id) => {
@@ -164,13 +158,10 @@ export default function Detailproduk() {
         } catch (error) {
             console.error("Error mengubah status:", error);
         }
-
     }
 
     const handleSubmit = async () => {
         const dataForm = new FormData();
-
-
         dataForm.append("harga", formData.harga);
         dataForm.append("stok", formData.stok);
         dataForm.append("tahun", formData.tahun);
@@ -212,8 +203,6 @@ export default function Detailproduk() {
             })
         }
     };
-
-
 
     const updateMotor = async () => {
         const dataForm = new FormData()
@@ -269,8 +258,6 @@ export default function Detailproduk() {
             })
         }
     }
-
-
     // COLOR
     const handleColor = () => {
         setFormColor({
@@ -289,8 +276,6 @@ export default function Detailproduk() {
         })
         setOpenColor(true)
     }
-
-
     const createWarna = async () => {
         try {
             const response = await fetch(getFunctionUrl('warna'), {
@@ -541,13 +526,9 @@ export default function Detailproduk() {
             );
 
             const data = await response.json();
-
-
             if (!response.ok) {
                 return;
             }
-
-
             setEditFoto(null);
             setFormPartMotor({
                 gambar: null,
@@ -620,7 +601,7 @@ export default function Detailproduk() {
     }
 
     const addSpecProduk = async () => {
-    
+
         try {
             const response = await fetch(getFunctionUrl('spesifikasi'), {
                 method: "POST",
@@ -753,8 +734,7 @@ export default function Detailproduk() {
                         <div className='mt-20'>
 
 
-                            <div className='grid grid-cols-1 md:grid-cols-1   w-full'>
-
+                            <div className='grid grid-cols-1 md:grid-cols-1 w-full'>
                                 <div className="overflow-hidden bg-white px-2 py-8  rounded-md">
                                     <motion.button initial={{ opacity: 0, x: -2 }}
                                         animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
@@ -766,15 +746,14 @@ export default function Detailproduk() {
                                     </motion.button>
 
                                     {motor && (
-                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-
-                                            <div className=' flex flex-col gap-4  px-2 '>
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-12 items-start">
+                                            <div className='flex min-w-0 flex-col gap-4  px-2 '>
                                                 <div className="flex flex-col gap-3">
                                                     {selectFoto?.gambar || motor.gambar ? (
                                                         <img
                                                             src={selectFoto?.gambar || motor.gambar}
                                                             alt={selectFoto?.keterangan || motor.nama_motor}
-                                                            className="h-80 w-full rounded-md object-contain"
+                                                            className="h-64 sm:h-80 md:h-[340px] w-full rounded-md object-contain"
                                                         />
                                                     ) : (
                                                         <div className='h-80 w-full flex items-center justify-center rounded-md bg-gray-100'>
@@ -805,7 +784,7 @@ export default function Detailproduk() {
                                                     )}
                                                 </div>
 
-                                                <div className="flex items-center gap-2 overflow-x-auto px-2 ">
+                                                <div className="flex items-center gap-4 overflow-x-auto px-2 ">
 
                                                     {/* Tombol tambah foto */}
                                                     <button
@@ -853,46 +832,43 @@ export default function Detailproduk() {
                                                 </div>
                                             </div>
 
-                                            <div className='flex items-start justify-between mt-8'>
-                                                <div className='flex  flex-col gap-4'>
+                                            <div className='min-w-0 flex flex-col mt-0'>
+                                                <div className='flex  flex-col gap-10 min-w-0'>
+                                                    <div className='flex flex-col'>
+                                                        <span className={` w-14 text-center rounded-md px-3 py-1 text-xs font-medium ${motor.status === 'Aktif' ? "bg-green-300 text-gray-700" : "bg-red-100 text-red-600"
+                                                            }`} >{motor.status}</span>
 
-                                                    <div className='flex flex-col gap-2'>
-                                                        <div className=''>
-                                                            <span className={` w-24 text-center rounded-md px-3 py-1 text-xs font-medium ${motor.status === 'Aktif' ? "bg-green-300 text-gray-700" : "bg-red-100 text-red-600"
-                                                                }`} >{motor.status}</span>
-
-                                                            <div className='flex gap-3 mt-8'>
+                                                        <div className='flex items-center justify-between'>
+                                                            <p className='font-bold text-3xl md:text-4xl uppercase mt-4'>{motor.nama_motor}</p>
+                                                            <div className='flex gap-3'>
                                                                 <button className='bg-blue-400 text-sm p-2 text-white rounded-full' onClick={() => handleEditMotor(motor)}><BiEdit size={18} /></button>
                                                                 <button className={`rounded-lg px-3 py-2 text-sm font-medium ${motor.status === 'Aktif' ? "bg-red-100 text-red-600" : "bg-green-100 text-green-600"}`} onClick={() => handleStatus(id)} >
                                                                     {motor.status === "Aktif" ? "Nonaktif" : "Aktifkan"}
                                                                 </button>
                                                             </div>
                                                         </div>
-                                                        <p className='font-bold text-3xl md:text-4xl uppercase'>{motor.nama_motor}</p>
                                                     </div>
 
-
-
-                                                    <div className='flex gap-4  text-sm text-gray-500 items-center'>
-                                                        <div className='text-center border-r border-gray-100 px-2'>
-                                                            <p className='text-gray-700 text-sm'>Kategori</p>
-                                                            <p className='text-sm font-medium'>{motor.nama_kategori}</p>
+                                                    <div className='grid grid-cols-4 w-full text-center text-xs sm:text-sm text-gray-500'>
+                                                        <div className='min-w-0 border-r border-gray-100 px-1'>
+                                                            <p className='text-gray-700'>Kategori</p>
+                                                            <p className='font-medium'>{motor.nama_kategori}</p>
                                                         </div>
 
-                                                        <div className='text-center border-r border-gray-100 px-2'>
-                                                            <p className='text-gray-700 text-sm'>Tipe</p>
-                                                            <p className='text-sm font-medium'>{motor.nama_tipe}</p>
+                                                        <div className='min-w-0 border-r border-gray-100 px-1'>
+                                                            <p className='text-gray-700'>Tipe</p>
+                                                            <p className='font-medium'>{motor.nama_tipe}</p>
                                                         </div>
 
 
-                                                        <div className='text-center border-r border-gray-100 px-2'>
-                                                            <p className='text-gray-700 text-sm'>Tahun</p>
-                                                            <p className='text-sm font-medium'>{motor.tahun}</p>
+                                                        <div className='min-w-0 border-r border-gray-100 px-1'>
+                                                            <p className='text-gray-700'>Tahun</p>
+                                                            <p className='font-medium'>{motor.tahun}</p>
                                                         </div>
 
-                                                        <div className='text-center border-r border-gray-100 px-2'>
-                                                            <p className='text-gray-700 text-sm'>Stok</p>
-                                                            <p className='text-sm font-medium'>{motor.stok}</p>
+                                                        <div className='min-w-0 px-1'>
+                                                            <p className='text-gray-700'>Stok</p>
+                                                            <p className='font-medium'>{motor.stok}</p>
                                                         </div>
                                                     </div>
 
@@ -927,7 +903,7 @@ export default function Detailproduk() {
                                                     </div>
 
 
-                                                    <div className='w-full md:w-[620px] text-sm  border-gray-100 mt-2 py-2'>
+                                                    <div className='w-full min-w-0 text-sm border-gray-100 mt-2 py-2'>
                                                         <h2 className='text-base font-medium mb-1'>Deskripsi</h2>
                                                         <p className='text-sm text-gray-600'>
                                                             {motor.deskripsi}
@@ -944,8 +920,8 @@ export default function Detailproduk() {
                                     )}
                                 </div>
 
-                                <div className="overflow-hidden bg-white px-2 py-4">
-                                    <div className='flex justify-between'>
+                                <div className="w-full min-w-0 overflow-hidden bg-white px-3 sm:px-4 py-4">
+                                    <div className='flex items-center gap-3 justify-between'>
                                         <h3 className='text-lg font-medium'>Spesifikasi</h3>
                                         <button className='bg-blue-300 flex gap-1 items-center p-2 text-xs text-white font-medium rounded-md' onClick={openAddSpec}><span><PiPlus size={14} /></span>Tambah</button>
                                     </div>

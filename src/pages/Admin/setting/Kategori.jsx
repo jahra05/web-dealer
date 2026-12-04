@@ -1,7 +1,7 @@
 import { RxHamburgerMenu } from "react-icons/rx";
 import Setting from "./Setting";
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { data, useNavigate } from "react-router-dom";
 import ConfirmAlert from "../../../components/ConfirmAlert";
 import CustomAlert from "../../../components/CustomAlert";
 import { PiPlus } from "react-icons/pi";
@@ -42,7 +42,8 @@ export default function Kategori() {
         setSelectKategori(kategori)
     }
 
-    const filterTipe = selectKategori ? tipe.filter((item) => item.id_kategori === selectKategori.id_kategori) : [];
+    const filterTipe = selectKategori ? tipe.filter((item) => Number(item.id_kategori) === Number(selectKategori.id_kategori)) : [];
+
     const totalPages = Math.max(1, Math.ceil(filterTipe.length / rowsPerPage))
     const pageItems = filterTipe.slice((page - 1) * rowsPerPage, page * rowsPerPage)
 
@@ -62,6 +63,14 @@ export default function Kategori() {
                 type: "warning",
                 message: "Pilih kategori terlebih dahulu"
             })
+            return;
+        }
+
+        if (selectKategori.status !== 'Aktif') {
+            setAlert({
+                type: 'warning',
+                message: "Kategori nonaktif tidak dapat digunakan untuk menambahkan tipe"
+            });
             return;
         }
         setEditTipe(null)
@@ -92,8 +101,12 @@ export default function Kategori() {
     const openEditTipe = (item) => {
         setEditTipe(item.id_tipe);
 
+        const KategoriTerpilih = kategori.find(
+            (kat) => Number(kat.id_kategori) === Number(item.id_kategori) && kat.status === 'Aktif'
+        )
         setTipeForm({
-            nama_tipe: item.nama_tipe, id_kategori: item.id_kategori
+            nama_tipe: item.nama_tipe,
+            id_kategori: KategoriTerpilih ? item.id_kategori : ""
         })
         setIsTipeModalOpen(true)
     }
@@ -137,25 +150,32 @@ export default function Kategori() {
                 }
             })
             const data = await response.json();
-            if (!response.ok) {
+            if (!response.ok || !data.success) {
                 setAlert({
                     type: "warning",
-                    message: "Gagal mengahapus Tipe"
+                    message: data.message || "Gagal mengahapus Tipe"
                 })
                 return
             }
-            if (data.success) {
+
+            if (data.is_deleted) {
                 setAlert({
-                    type: "success",
-                    message: "Tipe berhasil dihapus"
+                    type: 'success',
+                    message: data.message || "Tipe berhasil dihapus"
                 })
-                getTipe()
+            } else if (data.is_used) {
+                setAlert({
+                    type: 'warning',
+                    message: data.message || "Tipe tidak dapat dihapus karena masih gunakan"
+                })
             }
+            await getTipe();
         } catch (error) {
-            console.error('Error menghapus tipe')
+            console.error('Error menghapus tipe', error)
+
             setAlert({
                 type: "warning",
-                message: "Terjadi kesalahan"
+                message: "Terjadi kesalahan saat menghapus tipe"
             })
         }
     }
@@ -193,8 +213,43 @@ export default function Kategori() {
         }
     }
 
+    const deleteKategoriSpec = async (id) => {
+        try {
+            const response = await fetch(
+                getFunctionUrl(`kategori-spesifikasi/${id}`),
+                {
+                    method: "DELETE",
+                    headers: {
+                        ...getSupabaseHeaders(),
+                        Authorization: `Bearer ${localStorage.getItem("token")}`,
+                    }
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(data.message || "Gagal menghapus kategori spesifikasi");
+            }
+
+            setAlert({
+                type: data.is_deleted ? "success" : "warning",
+                message: data.message,
+            });
+
+            await getKategoriSpesifikasi();
+        } catch (error) {
+            console.error("Error menghapus kategori spesifikasi:", error);
+
+            setAlert({
+                type: 'error',
+                message: error.message || "Terjadi kesalahan"
+            })
+        }
+    }
     const handleSubmitTipe = async (e) => {
         e.preventDefault()
+
         if (!tipeForm.nama_tipe.trim()) {
             setAlert({
                 type: 'warning',
@@ -202,6 +257,15 @@ export default function Kategori() {
             })
             return
         }
+
+        if (!tipeForm.id_kategori) {
+            setAlert({
+                type: 'warning',
+                message: "Pilih kategori aktif terlebih dahulu"
+            })
+            return;
+        }
+
         try {
             const isEdit = editTipe !== null;
 
@@ -215,12 +279,15 @@ export default function Kategori() {
                     ...getSupabaseHeaders(),
                     Authorization: `Bearer ${token}`
                 },
-                body: JSON.stringify(tipeForm)
+                body: JSON.stringify({
+                    nama_tipe: tipeForm.nama_tipe.trim(),
+                    id_kategori: Number(tipeForm.id_kategori)
+                })
             });
 
             const data = await response.json();
 
-            if (!response.ok) {
+            if (!response.ok || !data.success) {
                 throw new Error(data.message || 'gagal menyimpan tipe');
             }
             setAlert({
@@ -231,7 +298,7 @@ export default function Kategori() {
             setIsTipeModalOpen(false)
 
             setTipeForm({
-                nama_kategori: "",
+                nama_tipe: "",
                 id_kategori: ""
             })
 
@@ -429,24 +496,83 @@ export default function Kategori() {
         }
     };
 
-    const getKategoriSpesifikasi = async () => {
+    const handleStatusKategoriSpec = async (id, status) => {
         try {
             const response = await fetch(
-                getFunctionUrl('kategori-spesifikasi'), {
-                headers: {
-                    ...getSupabaseHeaders(),
-                    Authorization: `Bearer ${localStorage.getItem("token")}`,
+                getFunctionUrl(`kategori-spesifikasi/${id}/status`),
+                {
+                    method: "PUT",
+                    headers: {
+                        ...getSupabaseHeaders(),
+                        Authorization: `Bearer ${localStorage.getItem("token")}`,
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({ status }),
                 }
-            }
             );
 
             const data = await response.json();
 
-            if (data.success) {
-                setKategoriSpesifikasi(data.data);
+            if (!response.ok || !data.success) {
+                throw new Error(data.message || "Gagal mengubah status");
             }
+
+            setAlert({
+                type: "success",
+                message: data.message,
+            });
+
+            await getKategoriSpesifikasi();
         } catch (error) {
-            console.log(error);
+            console.error("Error status kategori spesifikasi:", error);
+
+            setAlert({
+                type: "error",
+                message: error.message || "Gagal mengubah status",
+            });
+        }
+    };
+
+
+    const getKategoriSpesifikasi = async () => {
+        try {
+            const response = await fetch(
+                getFunctionUrl("kategori-spesifikasi"),
+                {
+                    method: "GET",
+                    headers: {
+                        ...getSupabaseHeaders(),
+                        Authorization: `Bearer ${localStorage.getItem("token")}`,
+                    },
+                }
+            );
+
+            const responseText = await response.text();
+
+            console.log("STATUS GET KATEGORI SPESIFIKASI:", response.status);
+            console.log("RESPONSE GET KATEGORI SPESIFIKASI:", responseText);
+
+            let data;
+
+            try {
+                data = JSON.parse(responseText);
+            } catch {
+                throw new Error("Respons server bukan JSON yang valid");
+            }
+
+            if (!response.ok || !data.success) {
+                throw new Error(data.message || "Gagal mengambil kategori spesifikasi");
+            }
+
+            setKategoriSpesifikasi(data.data || []);
+
+        } catch (error) {
+            console.error("Error GET kategori spesifikasi:", error);
+
+            setAlert({
+                type: "error",
+                message: error.message || "Terjadi kesalahan",
+            });
         }
     };
 
@@ -540,14 +666,35 @@ export default function Kategori() {
                                             onClick={() => setSelectKategori(item)}
                                             className={`cursor-pointer flex items-center justify-between gap-3 border rounded-xl p-3 transition ${selectKategori?.id_kategori === item.id_kategori ? "border-[#004A7C] bg-blue-50" : "border-gray-100 hover:bg-gray-50"}`}
                                         >
-                                            <div className="flex gap-2 items-center">
-                                                <p className="font-medium text-gray-800 text-sm">{item.nama_kategori}</p>
-                                                <span className={`inline-block px-2 py-0.5 rounded-md text-[10px] ${item.status === 'Aktif' ? "bg-green-100 text-green-600" : "bg-red-100 text-red-600"}`}>
+                                            <div className="flex flex-wrap items-center gap-2">
+                                                <p className="font-medium text-gray-800 text-sm">
+                                                    {item.nama_kategori}
+                                                </p>
+
+                                                <span className={`inline-block px-2 py-0.5 rounded-md text-[10px] ${item.status === "Aktif"
+                                                    ? "bg-green-100 text-green-600"
+                                                    : "bg-red-100 text-red-600"
+                                                    }`}>
                                                     {item.status}
                                                 </span>
+
+                                                {item.is_used && (
+                                                    <span className="text-[10px] px-2 py-0.5 rounded-md bg-blue-50 text-blue-600">
+                                                        Digunakan tipe
+                                                    </span>
+                                                )}
                                             </div>
+
+
                                             <div className="flex border border-gray-300 h-8 rounded-lg" onClick={(e) => e.stopPropagation()}>
-                                                <button onClick={() => deleteKategori(item.id_kategori)} className="px-2 py-1 rounded-l-lg hover:bg-gray-100"><MdDelete /></button>
+
+                                                {!item.is_used && (
+                                                    <button
+                                                        onClick={() => deleteKategori(item.id_kategori)}
+                                                        className="px-2 py-1 rounded-l-lg hover:bg-gray-100" title="Hapus kategori">
+                                                        <MdDelete />
+                                                    </button>
+                                                )}
                                                 <button onClick={() => openEditKategori(item)} className="px-2 py-1 bg-[#004A7C] text-white text-xs hover:bg-[#003e68]">Edit</button>
                                                 <button onClick={() => handleStatusKategori(item.id_kategori, item.status === 'Aktif' ? "Nonaktif" : "Aktif")} className="px-2 py-1 rounded-r-lg text-xs hover:bg-gray-50">
                                                     {item.status === 'Aktif' ? "Nonaktif" : 'Aktif'}
@@ -617,10 +764,26 @@ export default function Kategori() {
                                                                     {item.status}
                                                                 </span>
                                                             </div>
-                                                            <p className="text-[11px] text-gray-400">{item.nama_kategori}</p>
+
+                                                            <div className="flex flex-wrap items-center gap-2 mt-1">
+                                                                <p className="text-[11px] text-gray-400">{item.nama_kategori}</p>
+                                                                {item.is_used && (
+                                                                    <span className="text-[10px] px-2 py-0.5 rounded-md bg-blue-50 text-blue-600">
+                                                                        Digunakan motor
+                                                                    </span>
+                                                                )}
+                                                            </div>
                                                         </div>
                                                         <div className="flex border border-gray-300 h-8 rounded-lg" onClick={(e) => e.stopPropagation()}>
-                                                            <button onClick={() => deleteTipe(item.id_tipe)} className="px-2 py-1 rounded-l-lg hover:bg-gray-100"><MdDelete /></button>
+                                                            {!item.is_used && (
+                                                                <button
+                                                                    onClick={() => deleteTipe(item.id_tipe)}
+                                                                    className="px-2 py-1 rounded-l-lg hover:bg-gray-100"
+                                                                    title="Hapus tipe"
+                                                                >
+                                                                    <MdDelete />
+                                                                </button>
+                                                            )}
                                                             <button onClick={() => openEditTipe(item)} className="px-2 py-1 bg-[#004A7C] text-white text-xs hover:bg-[#003e68]">Edit</button>
                                                             <button onClick={() => handleStatusTipe(item.id_tipe, item.status === 'Aktif' ? "Nonaktif" : "Aktif")} className="px-2 py-1 rounded-r-lg text-xs hover:bg-gray-50">
                                                                 {item.status === 'Aktif' ? "Nonaktif" : 'Aktif'}
@@ -662,25 +825,71 @@ export default function Kategori() {
                                         <p className="text-lg font-medium">Kategori Spesifikasi</p>
                                         <p className="text-xs text-gray-600">Kelola master spesifikasi</p>
                                     </div>
-                                    <button onClick={openAddKategoriSpec} className="p-1 rounded-lg bg-[#004A7C] text-white text-sm hover:bg-[#00385d]">
+
+                                    <button
+                                        onClick={openAddKategoriSpec}
+                                        className="p-1 rounded-lg bg-[#004A7C] text-white text-sm hover:bg-[#00385d]"
+                                    >
                                         <PiPlus size={24} />
                                     </button>
                                 </div>
 
                                 <div className="space-y-3">
                                     {kategoriSpesifikasi.map((item) => (
-                                        <div key={item.id_kategoriSpesifikasi || item.id_kategori} className="flex items-center justify-between gap-3 border border-gray-100 rounded-xl p-3 hover:bg-gray-50 transition">
-                                            <div className="flex gap-2 items-center">
-                                                <p className="font-medium text-gray-800 text-sm">{item.nama_kategori}</p>
-                                                <span className={`inline-block px-2 py-0.5 rounded-md text-[10px] ${item.status === 'Aktif' ? "bg-green-100 text-green-600" : "bg-red-100 text-red-600"}`}>
-                                                    {item.status}
-                                                </span>
+                                        <div
+                                            key={item.id_kategori_spesifikasi}
+                                            className="flex items-center justify-between gap-3 border border-gray-100 rounded-xl p-3 hover:bg-gray-50 transition"
+                                        >
+                                            <div>
+                                                <div className="flex flex-wrap gap-2 items-center">
+                                                    <p className="font-medium text-gray-800 text-sm">
+                                                        {item.nama_kategori}
+                                                    </p>
+
+                                                    <span className={`inline-block px-2 py-0.5 rounded-md text-[10px] ${item.status === "Aktif"
+                                                        ? "bg-green-100 text-green-600"
+                                                        : "bg-red-100 text-red-600"
+                                                        }`}>
+                                                        {item.status}
+                                                    </span>
+                                                </div>
+
+                                                {item.is_used && (
+                                                    <span className="inline-block mt-1 text-[10px] px-2 py-0.5 rounded-md bg-blue-50 text-blue-600">
+                                                        Digunakan spesifikasi
+                                                    </span>
+                                                )}
                                             </div>
-                                            <div className="flex border border-gray-300 h-8 rounded-lg" onClick={(e) => e.stopPropagation()}>
-                                                <button onClick={() => deleteKategori(item.id_kategori)} className="px-2 py-1 rounded-l-lg hover:bg-gray-100"><MdDelete /></button>
-                                                <button onClick={() => openEditKategoriSpec(item)} className="px-2 py-1 bg-[#004A7C] text-white text-xs hover:bg-[#003e68]">Edit</button>
-                                                <button onClick={() => handleStatusKategori(item.id_kategori, item.status === 'Aktif' ? "Nonaktif" : "Aktif")} className="px-2 py-1 rounded-r-lg text-xs hover:bg-gray-50">
-                                                    {item.status === 'Aktif' ? "Nonaktif" : 'Aktif'}
+
+                                            <div
+                                                className="flex border border-gray-300 h-8 rounded-lg shrink-0"
+                                                onClick={(e) => e.stopPropagation()}
+                                            >
+                                                {!item.is_used && (
+                                                    <button
+                                                        onClick={() => deleteKategoriSpec(item.id_kategori_spesifikasi)}
+                                                        className="px-2 py-1 rounded-l-lg hover:bg-gray-100"
+                                                        title="Hapus kategori"
+                                                    >
+                                                        <MdDelete />
+                                                    </button>
+                                                )}
+
+                                                <button
+                                                    onClick={() => openEditKategoriSpec(item)}
+                                                    className="px-2 py-1 bg-[#004A7C] text-white text-xs hover:bg-[#003e68]"
+                                                >
+                                                    Edit
+                                                </button>
+
+                                                <button
+                                                    onClick={() => handleStatusKategoriSpec(
+                                                        item.id_kategori_spesifikasi,
+                                                        item.status === "Aktif" ? "Nonaktif" : "Aktif"
+                                                    )}
+                                                    className="px-2 py-1 rounded-r-lg text-xs hover:bg-gray-50"
+                                                >
+                                                    {item.status === "Aktif" ? "Nonaktif" : "Aktif"}
                                                 </button>
                                             </div>
                                         </div>
@@ -688,7 +897,6 @@ export default function Kategori() {
                                 </div>
                             </div>
                         </div>
-
                     </div>
                 </div>
             </div>
@@ -820,82 +1028,73 @@ export default function Kategori() {
                                 }
                             </p>
 
+                            <form onSubmit={handleSubmitTipe}>
+                                <div className="mt-5">
 
-                            <div className="mt-5">
+                                    <label className="text-sm font-medium">
+                                        Kategori
+                                    </label>
 
-                                <label className="text-sm font-medium">
-                                    Kategori
-                                </label>
+                                    <select
+                                        value={tipeForm.id_kategori}
+                                        onChange={(e) =>
+                                            setTipeForm({
+                                                ...tipeForm,
+                                                id_kategori: e.target.value
+                                            })
+                                        }
+                                        className="w-full mt-1 border rounded-xl px-3 py-2"
+                                    >
+                                        <option value="">Pilih kategori aktif</option>
+                                        {kategori.filter((item) => item.status === 'Aktif').map((item) => (
+                                            <option key={item.id_kategori} value={item.id_kategori}>
+                                                {item.nama_kategori}
+                                            </option>
+                                        ))}
 
-                                <select
-                                    value={tipeForm.id_kategori}
-                                    onChange={(e) =>
-                                        setTipeForm({
-                                            ...tipeForm,
-                                            id_kategori: e.target.value
-                                        })
-                                    }
-                                    className="w-full mt-1 border rounded-xl px-3 py-2"
-                                >
+                                    </select>
+                                    <p className="text-xs text-gray-400 mt-1">
+                                        Hanya kategori aktif yang dapat dipilih.
+                                    </p>
+                                </div>
 
-                                    {kategori.map((item) => (
+                                <div className="mt-4">
+                                    <label className="text-sm font-medium">
+                                        Nama Tipe
+                                    </label>
 
-                                        <option
-                                            key={item.id_kategori}
-                                            value={item.id_kategori}
-                                        >
-                                            {item.nama_kategori}
-                                        </option>
+                                    <input
+                                        type="text"
+                                        value={tipeForm.nama_tipe}
+                                        onChange={(e) =>
+                                            setTipeForm({
+                                                ...tipeForm,
+                                                nama_tipe: e.target.value
+                                            })
+                                        }
+                                        placeholder="Contoh: Beat"
+                                        className="w-full mt-1 border rounded-xl px-3 py-2"
+                                    />
 
-                                    ))}
+                                </div>
 
-                                </select>
+                                <div className="flex justify-end gap-3 mt-6">
 
-                            </div>
+                                    <button
+                                        onClick={() => setIsTipeModalOpen(false)}
+                                        className="px-4 py-2 rounded-xl border"
+                                    >
+                                        Batal
+                                    </button>
 
-
-                            <div className="mt-4">
-
-                                <label className="text-sm font-medium">
-                                    Nama Tipe
-                                </label>
-
-                                <input
-                                    type="text"
-                                    value={tipeForm.nama_tipe}
-                                    onChange={(e) =>
-                                        setTipeForm({
-                                            ...tipeForm,
-                                            nama_tipe: e.target.value
-                                        })
-                                    }
-                                    placeholder="Contoh: Beat"
-                                    className="w-full mt-1 border rounded-xl px-3 py-2"
-                                />
-
-                            </div>
-
-
-                            <div className="flex justify-end gap-3 mt-6">
-
-                                <button
-                                    onClick={() => setIsTipeModalOpen(false)}
-                                    className="px-4 py-2 rounded-xl border"
-                                >
-                                    Batal
-                                </button>
-
-                                <button
-                                    onClick={handleSubmitTipe}
-                                    className="px-4 py-2 rounded-xl bg-[#002446] text-white"
-                                >
-                                    {editTipe ? "Simpan" : "Tambah"}
-                                </button>
-
-                            </div>
-
+                                    <button type="submit"
+                                        className="px-4 py-2 rounded-xl bg-[#002446] text-white"
+                                    >
+                                        {editTipe !== null ? "Simpan" : "Tambah"}
+                                    </button>
+                                </div>
+                            </form>
                         </div>
-
                     </div>
                 )
             }

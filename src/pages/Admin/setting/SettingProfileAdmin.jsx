@@ -10,7 +10,7 @@ import { CiSettings } from "react-icons/ci"
 import { getFunctionUrl, getSupabaseHeaders, SUPABASE_PUBLISHABLE_KEY, } from "../../../config/supabase";
 
 export default function SettingProfileAdmin() {
-    const [user, setUser] = useState([])
+    const [user, setUser] = useState({})
     const [password, setPassword] = useState({
         passwordLama: "",
         passwordBaru: ""
@@ -21,38 +21,50 @@ export default function SettingProfileAdmin() {
     const [sidebar, setSidebar] = useState(false)
     const navigate = useNavigate()
 
-
     const getAllUser = async () => {
-
         try {
-            const response = await fetch(getFunctionUrl('user'), {
+            const response = await fetch(getFunctionUrl("user"), {
+                method: "GET",
                 headers: {
                     ...getSupabaseHeaders(),
                     Authorization: `Bearer ${localStorage.getItem("token")}`,
-                }
+                },
             });
 
-            const data = await response.json();
-            console.log(data)
-            setUser(data.data[0])
+            const result = await response.json();
 
-            console.log(data.data)
+            console.log("RESPONSE GET USER:", result);
+
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || "Gagal mengambil data user");
+            }
+
+            if (!result.data || result.data.length === 0) {
+                throw new Error("Data user tidak ditemukan");
+            }
+
+            setUser(result.data[0]);
         } catch (error) {
-            console.log(error)
+            console.error("Error GET user:", error);
         }
-    }
+    };
+
 
     const updateLogo = async () => {
         if (!foto) {
-            setAlert({ type: 'warning', message: 'Pilih foto terlebih dahulu' })
+            setAlert({
+                type: 'warning',
+                message: 'Pilih foto terlebih dahulu'
+            });
             return;
         }
 
         const formData = new FormData();
-
         formData.append("foto", foto);
 
         console.log("FILE YANG DIKIRIM:", foto);
+        console.log("USER ID:", user.id_user);
+        console.log("TOKEN TERSEDIA:", !!localStorage.getItem("token"));
 
         try {
             const response = await fetch(
@@ -61,7 +73,7 @@ export default function SettingProfileAdmin() {
                     method: "PUT",
                     headers: {
                         apikey: SUPABASE_PUBLISHABLE_KEY,
-                        ...getSupabaseHeaders()
+                        Authorization: `Bearer ${localStorage.getItem("token")}`,
                     },
                     body: formData,
                 }
@@ -69,27 +81,35 @@ export default function SettingProfileAdmin() {
 
             const data = await response.json();
 
-
+            console.log("STATUS UPDATE FOTO:", response.status);
             console.log("RESPONSE UPDATE FOTO:", data);
 
-            if (data.success) {
-                setAlert({ type: 'success', message: data.message })
-
-                // langsung update tampilan
-                setUser((prev) => ({
-                    ...prev,
-                    foto: data.foto
-                }));
-
-                setFoto(null);
-            } else {
-                setAlert({ type: 'error', message: data.message })
+            if (!response.ok || !data.success) {
+                throw new Error(data.message || "Gagal mengubah foto");
             }
 
+            setUser((prev) => ({
+                ...prev,
+                foto: data.foto
+            }));
+
+            setFoto(null);
+
+            setAlert({
+                type: 'success',
+                message: 'Foto profil berhasil diperbarui'
+            });
+
         } catch (error) {
-            console.log(error);
+            console.error("ERROR UPDATE FOTO:", error);
+
+            setAlert({
+                type: 'error',
+                message: error.message || 'Gagal mengubah foto'
+            });
         }
     };
+
 
     const update = async () => {
 
@@ -113,26 +133,68 @@ export default function SettingProfileAdmin() {
     }
 
     const SavePassword = async () => {
+        if (!user?.id_user) {
+            setAlert({
+                type: "error",
+                message: "Data user belum berhasil dimuat. Silakan muat ulang halaman.",
+            });
+            return;
+        }
         try {
-            console.log("Password baru:", passwordBaru);
+            if (!password.passwordLama || !password.passwordBaru) {
+                setAlert({
+                    type: "warning",
+                    message: "Password lama dan password baru wajib diisi",
+                });
+                return;
+            }
 
-            const response = await fetch(getFunctionUrl(`${user.id_user}/password`), {
+            const url = getFunctionUrl(`user/${user.id_user}/password`);
 
-                method: 'PUT',
+            console.log("USER ID:", user.id_user);
+            console.log("URL UPDATE PASSWORD:", url);
+            console.log("TOKEN TERSEDIA:", !!localStorage.getItem("token"));
+
+            const response = await fetch(url, {
+                method: "PUT",
                 headers: {
                     ...getSupabaseHeaders(),
                     Authorization: `Bearer ${localStorage.getItem("token")}`,
+                    "Content-Type": "application/json",
                 },
-                body: JSON.stringify(password)
-            })
+                body: JSON.stringify({
+                    passwordLama: password.passwordLama,
+                    passwordBaru: password.passwordBaru,
+                }),
+            });
+
+            console.log("STATUS:", response.status);
+
             const data = await response.json();
-            console.log(data)
-            setAlert({ type: 'info', message: data.message })
+
+            console.log("RESPONSE UPDATE PASSWORD:", data);
+
+            if (!response.ok || !data.success) {
+                throw new Error(data.message || "Gagal mengubah password");
+            }
+
+            setPassword({
+                passwordLama: "",
+                passwordBaru: "",
+            });
+
+            localStorage.removeItem("token");
+            navigate("/admin/login", { replace: true });
 
         } catch (error) {
-            console.log(error)
+            console.error("Error ubah password:", error);
+
+            setAlert({
+                type: "error",
+                message: error.message || "Gagal mengubah password",
+            });
         }
-    }
+    };
     useEffect(() => {
         getAllUser()
     }, [])
@@ -251,7 +313,7 @@ export default function SettingProfileAdmin() {
                                                             focus:border-[#006A9E] transition-all" />
                                                 </div>
                                             </div>
-                                            <button onClick={update}
+                                            <button onClick={SavePassword}
                                                 className="w-full sm:w-auto bg-[#002446] text-white rounded-xl px-5
                                                     py-2.5 text-sm font-medium transition-all duration-300 hover:bg-[#00182F] active:scale-95 mt-6">Ubah Password</button>
                                         </div>

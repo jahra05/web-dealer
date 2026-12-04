@@ -22,6 +22,7 @@ import Modal from "../../components/Modal"
 import FormField from "../../components/FormField"
 import { getFunctionUrl, getSupabaseHeaders, SUPABASE_PUBLISHABLE_KEY, } from "../../config/supabase";
 import { title } from "framer-motion/client"
+import { TbTrash } from "react-icons/tb"
 
 
 const KelolaProduk = () => {
@@ -378,7 +379,7 @@ const KelolaProduk = () => {
 
         try {
 
-         
+
 
 
             for (const [key, value] of dataForm.entries()) {
@@ -537,7 +538,7 @@ const KelolaProduk = () => {
 
 
                             <div className="space-y-4">
-                                {products.map((item, index) => (
+                                {pageItems.map((item, index) => (
                                     <motion.div onClick={() => navigate(`/admin/detailProduk/${item.id_motor}`)}
                                         initial={{ opacity: 0, y: 20 }}
                                         animate={{ opacity: 1, y: 0 }}
@@ -563,86 +564,33 @@ const KelolaProduk = () => {
                                             <span className={`absolute top-3 left-3 rounded-md px-3 py-1 text-xs font-medium ${item.status === 'Aktif' ? "bg-green-300 text-gray-700" : "bg-red-100 text-red-600"
                                                 }`} >{item.status}</span>
 
-                                            <div className="absolute top-3 right-3 ">
-                                                <button type="button"
-                                                    onClick={() => {
-                                                        e.stopPropagation();
-                                                        setOpenDrapMenu(openDrapMenu === item.id_motor ? null : item.id_motor)
-                                                    }}><MdMoreHoriz size={20}
-                                                        className="flex h-8 w-8 items-center justify-center rounded-full bg-white shadow-sm"
-                                                    />
-                                                </button>
+                                            
+                                        </div>
 
-                                                <AnimatePresence>
-                                                    {openDrapMenu === item.id_motor && (
-                                                        <motion.div
-                                                            initial={{ opacity: 0, scale: 0.95, y: -5 }}
-                                                            animate={{ opacity: 1, scale: 0.95, y: -5 }}
-                                                            transition={{
-                                                                duration: 0.2,
-                                                                ease: [0.16, 1, 0.3, 1]
-                                                            }}
-                                                            className="absolute right-0 top-10 z-20 w-44 overflow-hidden rounded-xl bg-white shadow-lg border border-gray-100">
-                                                            <button
-                                                                type="button"
-                                                                onClick={() => {
-                                                                    setEditWarna({
-                                                                        id_motor: item.id_motor,
-                                                                        id_warna: "",
-                                                                        nama_warna: "",
-                                                                        kode_warna: "#000000",
-                                                                    });
-
-                                                                    setIsModalColor(true);
-                                                                    setOpenDrapMenu(null);
-                                                                }}
-                                                                className="flex w-full items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50"
-                                                            >
-                                                                🎨
-
-                                                                <span>Kelola Warna</span>
-                                                            </button>
-
-                                                            <button
-                                                                type="button"
-                                                                onClick={() => {
-                                                                    handleEdit(item);
-                                                                    setOpenDrapMenu(null);
-                                                                }}
-                                                                className="flex w-full items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50"
-                                                            >
-
-                                                                <FaEdit />
-                                                                <span>Edit</span>
-                                                            </button>
-
-                                                            <button
-                                                                type="button"
-                                                                onClick={() => {
-                                                                    handleDelete(item);
-                                                                    setOpenDrapMenu(null);
-                                                                }}
-                                                                className="flex w-full items-center gap-3 px-4 py-3 text-sm text-red-600 hover:bg-red-50"
-                                                            >
-                                                                <MdDelete />
-                                                                <span>Hapus</span>
-                                                            </button>
-                                                        </motion.div>
-                                                    )}
-                                                </AnimatePresence>
+                                        <div className="flex items-center justify-between">
+                                            <div className="mt-3 flex flex-wrap gap-2">
+                                                <span className="rounded-md bg-blue-50 px-2.5 py-1 text-xs font-medium text-gray-700">
+                                                    {item.nama_kategori}
+                                                </span>
+                                                <span className="rounded-md bg-blue-50 px-2.5 py-1 text-xs font-medium text-gray-700">
+                                                    {item.nama_tipe}
+                                                </span>
+                                                <span className="rounded-md bg-blue-50 px-2.5 py-1 text-xs font-medium text-gray-700">
+                                                    {item.tahun}
+                                                </span>
                                             </div>
+
+                                            <button className="mt-3 bg-blue-50 p-2 rounded-full text-gray-700 hover:text-rose-700"
+                                                onClick={(e) => {
+                                                    e.preventDefault()
+                                                    e.stopPropagation();
+                                                    handleDelete(item);
+                                                }}
+                                                title="Hapus produk">
+                                                <TbTrash size={20} />
+                                            </button>
                                         </div>
-                                        <div className="mt-3 flex flex-wrap gap-2">
-                                            <span className="rounded-md bg-blue-50 px-2.5 py-1 text-xs font-medium text-gray-700">
-                                                {item.nama_kategori}
-                                            </span>
-                                            <span className="rounded-md bg-blue-50 px-2.5 py-1 text-xs font-medium text-gray-700">
-                                                {item.nama_tipe}
-                                            </span>
-                                            <span className="rounded-md bg-blue-50 px-2.5 py-1 text-xs font-medium text-gray-700">
-                                                {item.tahun}
-                                            </span>
-                                        </div>
+
                                         <div className="mt-3">
                                             <h3 className="text-lg font-bold text-gray-900">{item.nama_motor}</h3>
                                             <p className="mt-1 text-sm text-gray-500">Harga : <span className="ml-1 text-gray-700 font-semibold"> Rp {Number(item.harga).toLocaleString("id-ID")}</span></p>
